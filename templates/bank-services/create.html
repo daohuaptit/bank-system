@@ -1,0 +1,201 @@
+{{define "content"}}
+<style>
+    .card {
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+        margin-bottom: 2rem;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    .card-header {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        color: white;
+        border-bottom: none;
+        font-weight: 600;
+        padding: 1rem 1.5rem;
+    }
+    .card-body {
+        padding: 1.5rem;
+    }
+    .form-control, .form-select {
+        border-radius: 8px;
+        border: 1px solid #dee2e6;
+        padding: 0.75rem 1rem;
+        transition: border-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+    }
+    .form-control:focus, .form-select:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
+    }
+    .form-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+    .btn-back {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        border: none;
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+    .btn-back:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        color: white;
+        text-decoration: none;
+    }
+    .btn-submit {
+        background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+        border: none;
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(40, 167, 69, 0.3);
+        color: white;
+    }
+    .btn-cancel {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        border: none;
+        color: white;
+        padding: 0.75rem 2rem;
+        border-radius: 8px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    .btn-cancel:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 12px rgba(108, 117, 125, 0.3);
+        color: white;
+    }
+    .required {
+        color: #dc3545;
+    }
+    .form-text {
+        font-size: 0.875rem;
+        color: #6c757d;
+    }
+    .input-group-text {
+        background-color: #f8f9fa;
+        border: 1px solid #dee2e6;
+        color: #495057;
+    }
+</style>
+
+<a href="/bank-services" class="btn-back">
+    <i class="fas fa-arrow-left"></i> Quay lại Danh sách
+</a>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-plus"></i> Thêm Dịch vụ Ngân hàng Mới</h5>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="/bank-services" id="createServiceForm">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="serviceID" class="form-label">Mã Dịch vụ <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="serviceID" name="serviceID" 
+                               placeholder="VD: SV001, SV002..." required maxlength="10">
+                        <div class="form-text">Mã dịch vụ phải duy nhất, tối đa 10 ký tự</div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Tên Dịch vụ <span class="required">*</span></label>
+                        <input type="text" class="form-control" id="name" name="name" 
+                               placeholder="VD: Chuyển khoản nhanh, Rút tiền ATM..." required maxlength="100">
+                        <div class="form-text">Tên dịch vụ tối đa 100 ký tự</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="description" class="form-label">Mô tả Dịch vụ</label>
+                <textarea class="form-control" id="description" name="description" rows="4" 
+                          placeholder="Mô tả chi tiết về dịch vụ..."></textarea>
+                <div class="form-text">Mô tả chi tiết về dịch vụ (không bắt buộc)</div>
+            </div>
+            
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="fee" class="form-label">Phí Dịch vụ (VNĐ)</label>
+                        <div class="input-group">
+                            <input type="number" class="form-control" id="fee" name="fee" 
+                                   placeholder="0" min="0" step="1000">
+                            <span class="input-group-text">VNĐ</span>
+                        </div>
+                        <div class="form-text">Để trống nếu dịch vụ miễn phí</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="d-flex justify-content-end gap-2">
+                <a href="/bank-services" class="btn btn-cancel">
+                    <i class="fas fa-times"></i> Hủy
+                </a>
+                <button type="submit" class="btn btn-submit">
+                    <i class="fas fa-save"></i> Tạo Dịch vụ
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+document.getElementById('createServiceForm').addEventListener('submit', function(e) {
+    const serviceID = document.getElementById('serviceID').value.trim();
+    const name = document.getElementById('name').value.trim();
+    
+    if (!serviceID) {
+        e.preventDefault();
+        alert('Vui lòng nhập mã dịch vụ');
+        document.getElementById('serviceID').focus();
+        return;
+    }
+    
+    if (!name) {
+        e.preventDefault();
+        alert('Vui lòng nhập tên dịch vụ');
+        document.getElementById('name').focus();
+        return;
+    }
+    
+    if (serviceID.length > 10) {
+        e.preventDefault();
+        alert('Mã dịch vụ không được vượt quá 10 ký tự');
+        document.getElementById('serviceID').focus();
+        return;
+    }
+    
+    if (name.length > 100) {
+        e.preventDefault();
+        alert('Tên dịch vụ không được vượt quá 100 ký tự');
+        document.getElementById('name').focus();
+        return;
+    }
+});
+
+// Auto-format service ID
+document.getElementById('serviceID').addEventListener('input', function(e) {
+    let value = e.target.value.toUpperCase();
+    // Remove any non-alphanumeric characters except underscore
+    value = value.replace(/[^A-Z0-9_]/g, '');
+    e.target.value = value;
+});
+</script>
+
+{{end}}

@@ -1,0 +1,97 @@
+{{define "content"}}
+<h2>Danh sách Chi nhánh</h2>
+
+<!-- Search Bar -->
+<div class="search-container" style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+    <form method="GET" action="/branches" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end;">
+        <div style="flex: 1; min-width: 200px;">
+            <label for="search" style="display: block; margin-bottom: 5px; font-weight: 500;">Tìm kiếm:</label>
+            <input type="text" id="search" name="search" placeholder="Mã chi nhánh, tên chi nhánh, địa chỉ..." 
+                   value="{{.SearchQuery}}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div style="display: flex; gap: 5px; align-items: end;">
+            <button type="submit" class="btn btn-primary" style="background: #007bff; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;">
+                🔍 Tìm kiếm
+            </button>
+            <a href="/branches" class="btn btn-secondary" style="background: #6c757d; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px;">
+                🗑️ Xóa bộ lọc
+            </a>
+        </div>
+    </form>
+    
+    {{if .SearchQuery}}
+    <div style="margin-top: 10px; padding: 10px; background: #e3f2fd; border-radius: 4px; border-left: 4px solid #2196f3;">
+        <strong>Kết quả tìm kiếm:</strong> "{{.SearchQuery}}" 
+        <span style="color: #666;">({{.TotalResults}} kết quả)</span>
+    </div>
+    {{end}}
+</div>
+
+<!-- Action Buttons -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+        <strong>Tổng số chi nhánh: {{.TotalResults}}</strong>
+    </div>
+    <div>
+        <a href="/branches/new" class="btn btn-success" style="background: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-weight: 500;">
+            ➕ Thêm chi nhánh mới
+        </a>
+    </div>
+</div>
+
+<table border="0" cellpadding="8" cellspacing="0" width="100%" style="background:#fff; border-radius:8px;">
+    <tr style="background:#f0f4f8;">
+        <th>Mã chi nhánh</th>
+        <th>Tên chi nhánh</th>
+        <th>Địa chỉ</th>
+        <th>Quản lý</th>
+        <th>Số nhân viên</th>
+        <th>Số tài khoản</th>
+        <th>Thao tác</th>
+    </tr>
+    {{range .Branches}}
+    <tr>
+        <td><strong>{{.BranchID}}</strong></td>
+        <td>{{.BranchName}}</td>
+        <td>{{.Address}}</td>
+        <td>
+            {{if .ManagerName}}
+                <span style="color: #007bff; font-weight: 500;">{{.ManagerName}}</span>
+            {{else}}
+                <span style="color: #6c757d; font-style: italic;">Chưa có</span>
+            {{end}}
+        </td>
+        <td>
+            <span style="background: #e3f2fd; color: #1976d2; border-radius: 4px; padding: 2px 8px;">
+                {{.EmployeeCount}} nhân viên
+            </span>
+        </td>
+        <td>
+            <span style="background: #e8f5e8; color: #2e7d32; border-radius: 4px; padding: 2px 8px;">
+                {{.AccountCount}} tài khoản
+            </span>
+        </td>
+        <td>
+            <div style="display: flex; gap: 5px;">
+                <a href="/branches/{{.BranchID}}/edit" class="btn btn-sm btn-warning" style="background: #ffc107; color: #212529; padding: 4px 8px; text-decoration: none; border-radius: 3px; font-size: 12px;">
+                    ✏️ Sửa
+                </a>
+                <form method="POST" action="/branches/{{.BranchID}}/delete" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa chi nhánh này?')">
+                    <button type="submit" class="btn btn-sm btn-danger" style="background: #dc3545; color: white; padding: 4px 8px; border: none; border-radius: 3px; font-size: 12px; cursor: pointer;">
+                        🗑️ Xóa
+                    </button>
+                </form>
+            </div>
+        </td>
+    </tr>
+    {{end}}
+</table>
+
+{{if not .Branches}}
+<div style="text-align: center; padding: 40px; color: #666;">
+    <h3>Không tìm thấy chi nhánh nào</h3>
+    <p>Hãy thử thay đổi tiêu chí tìm kiếm hoặc <a href="/branches">xem tất cả chi nhánh</a></p>
+</div>
+{{end}}
+{{end}}

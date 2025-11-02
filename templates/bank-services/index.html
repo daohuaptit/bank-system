@@ -1,0 +1,85 @@
+{{define "content"}}
+<h2>Danh sách Dịch vụ Ngân hàng</h2>
+
+<!-- Error Message -->
+{{if .ErrorMessage}}
+<div class="alert alert-danger" style="background: #f8d7da; color: #721c24; padding: 12px 16px; border: 1px solid #f5c6cb; border-radius: 4px; margin-bottom: 20px;">
+    <strong>⚠️ Lỗi:</strong> {{.ErrorMessage}}
+</div>
+{{end}}
+
+<!-- Action Buttons -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+        <a href="/bank-services/create" 
+           style="background: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; display: inline-block; font-weight: 500;">
+            ➕ Thêm Dịch vụ Mới
+        </a>
+    </div>
+    <div style="color: #666; font-size: 14px;">
+        Tổng số dịch vụ: <strong>{{len .Services}}</strong>
+    </div>
+</div>
+
+<!-- Services Table -->
+{{if .Services}}
+<table border="0" cellpadding="8" cellspacing="0" width="100%" style="background:#fff; border-radius:8px; border-collapse: collapse;">
+    <thead>
+        <tr style="background:#f0f4f8;">
+            <th style="padding: 12px; text-align: left;">Mã Dịch vụ</th>
+            <th style="padding: 12px; text-align: left;">Tên Dịch vụ</th>
+            <th style="padding: 12px; text-align: left;">Mô tả</th>
+            <th style="padding: 12px; text-align: left;">Phí Dịch vụ</th>
+            <th style="padding: 12px; text-align: left;">Hành động</th>
+        </tr>
+    </thead>
+    <tbody>
+        {{range .Services}}
+        <tr style="border-bottom: 1px solid #eee;">
+            <td style="padding: 12px;"><strong>{{.ServiceID}}</strong></td>
+            <td style="padding: 12px;">{{.Name}}</td>
+            <td style="padding: 12px;">
+                {{if .Description.Valid}}
+                    {{.Description.String}}
+                {{else}}
+                    <span style="color: #6c757d; font-style: italic;">Không có mô tả</span>
+                {{end}}
+            </td>
+            <td style="padding: 12px;">
+                {{if .Fee.Valid}}
+                    <span style="color: #28a745; font-weight: 600;">{{printf "%.0f" .Fee.Float64}} VNĐ</span>
+                {{else}}
+                    <span style="color: #6c757d; font-style: italic;">Miễn phí</span>
+                {{end}}
+            </td>
+            <td style="padding: 12px;">
+                <a href="/bank-services/{{.ServiceID}}/edit" 
+                   class="btn btn-warning btn-sm" 
+                   style="display: inline-block; background: #ffc107; color: #212529; padding: 6px 10px; text-decoration: none; border-radius: 3px; margin-right: 8px; font-size: 14px;">
+                    ✏️ Sửa
+                </a>
+                <form method="POST" action="/bank-services/{{.ServiceID}}/delete" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa dịch vụ {{.Name}}?')">
+                    <button type="submit" 
+                            style="background: #dc3545; color: white; padding: 6px 10px; border: none; border-radius: 3px; cursor: pointer; font-size: 14px;">
+                        🗑️ Xóa
+                    </button>
+                </form>
+            </td>
+        </tr>
+        {{end}}
+    </tbody>
+</table>
+{{else}}
+<div style="text-align: center; padding: 40px; background: #f8f9fa; border-radius: 8px; margin: 20px 0;">
+    <div style="font-size: 48px; margin-bottom: 16px;">📋</div>
+    <h3 style="color: #6c757d; margin-bottom: 16px;">Chưa có dịch vụ nào</h3>
+    <p style="color: #6c757d; margin-bottom: 20px;">Hãy tạo dịch vụ đầu tiên để bắt đầu quản lý</p>
+    <a href="/bank-services/create" 
+       style="background: #007bff; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; display: inline-block;">
+        ➕ Tạo dịch vụ đầu tiên
+    </a>
+</div>
+{{end}}
+
+
+{{end}}

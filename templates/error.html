@@ -1,0 +1,269 @@
+{{define "error"}}
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{.Title}} - Hệ thống Ngân hàng</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .error-container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            padding: 40px;
+            max-width: 600px;
+            width: 100%;
+            text-align: center;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .error-icon {
+            font-size: 80px;
+            color: #e74c3c;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-10px);
+            }
+            60% {
+                transform: translateY(-5px);
+            }
+        }
+
+        .error-title {
+            font-size: 28px;
+            color: #2c3e50;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .error-message {
+            font-size: 18px;
+            color: #7f8c8d;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 4px solid #e74c3c;
+        }
+
+        .error-details {
+            background: #fff3cd;
+            border: 1px solid #ffeaa7;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #856404;
+            font-family: 'Courier New', monospace;
+            font-size: 14px;
+            text-align: left;
+            word-break: break-word;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s ease;
+            min-width: 120px;
+        }
+
+        .btn-primary {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2980b9;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #7f8c8d;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+            transform: translateY(-2px);
+        }
+
+        .error-code {
+            background: #e9ecef;
+            color: #495057;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            margin-top: 20px;
+            display: inline-block;
+        }
+
+        .suggestion {
+            background: #d1ecf1;
+            border: 1px solid #bee5eb;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 20px 0;
+            color: #0c5460;
+        }
+
+        .suggestion h4 {
+            color: #0c5460;
+            margin-bottom: 10px;
+        }
+
+        .suggestion ul {
+            text-align: left;
+            margin-left: 20px;
+        }
+
+        .suggestion li {
+            margin-bottom: 5px;
+        }
+
+        @media (max-width: 768px) {
+            .error-container {
+                padding: 20px;
+                margin: 10px;
+            }
+            
+            .error-title {
+                font-size: 24px;
+            }
+            
+            .error-message {
+                font-size: 16px;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="error-container">
+        <div class="error-icon">⚠️</div>
+        <h1 class="error-title">{{.Title}}</h1>
+        
+        <div class="error-message">
+            {{.Message}}
+        </div>
+
+        {{if .Details}}
+        <div class="error-details">
+            <strong>Chi tiết lỗi:</strong><br>
+            {{.Details}}
+        </div>
+        {{end}}
+
+        {{if .Suggestions}}
+        <div class="suggestion">
+            <h4>💡 Gợi ý khắc phục:</h4>
+            <ul>
+                {{range .Suggestions}}
+                <li>{{.}}</li>
+                {{end}}
+            </ul>
+        </div>
+        {{end}}
+
+        <div class="action-buttons">
+            {{if .BackURL}}
+            <a href="{{.BackURL}}" class="btn btn-primary">← Quay lại</a>
+            {{end}}
+            
+            {{if .RetryURL}}
+            <a href="{{.RetryURL}}" class="btn btn-secondary">🔄 Thử lại</a>
+            {{end}}
+            
+            <a href="/" class="btn btn-danger">🏠 Về trang chủ</a>
+        </div>
+
+        {{if .ErrorCode}}
+        <div class="error-code">
+            Mã lỗi: {{.ErrorCode}}
+        </div>
+        {{end}}
+    </div>
+
+    <script>
+        // Auto redirect sau 10 giây nếu có BackURL
+        {{if .BackURL}}
+        setTimeout(function() {
+            if (confirm('Bạn có muốn quay lại trang trước không?')) {
+                window.location.href = '{{.BackURL}}';
+            }
+        }, 10000);
+        {{end}}
+
+        // Thêm hiệu ứng khi click button
+        document.querySelectorAll('.btn').forEach(btn => {
+            btn.addEventListener('click', function(e) {
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = '';
+                }, 150);
+            });
+        });
+    </script>
+</body>
+</html>
+{{end}}

@@ -1,0 +1,212 @@
+{{define "content"}}
+<style>
+    .card {
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+    }
+    .card:hover {
+        transform: translateY(-4px);
+    }
+    .card-header {
+        background-color: #f8f9fa;
+        border-bottom: none;
+        font-weight: 600;
+        color: #333;
+    }
+    .card-body {
+        padding: 1.5rem;
+    }
+    .stat-card h3 {
+        font-size: 1.8rem;
+        margin-bottom: 0.25rem;
+        font-weight: 700;
+    }
+    .chart-container {
+        position: relative;
+        height: 280px;
+        margin-top: 10px;
+    }
+    .badge {
+        font-size: 1rem;
+        padding: 0.5em 0.8em;
+    }
+    .header h1 {
+        color: #2c3e50;
+        font-size: 1.75rem;
+        margin-bottom: 0.5rem;
+    }
+    .header p {
+        color: #6c757d;
+        font-size: 0.95rem;
+    }
+</style>
+
+<div class="header mb-4">
+    <h1><i class="fas fa-tachometer-alt"></i> Trang chủ - Tổng quan Hệ thống Ngân hàng</h1>
+</div>
+
+<!-- KPI Cards -->
+<div class="row g-4 mb-4">
+    <div class="col-md-3">
+        <div class="card stat-card bg-light text-center shadow-sm">
+            <div class="card-body">
+                <h3 class="text-primary mb-1">{{.Stats.TotalAccounts}}</h3>
+                <p class="text-muted mb-0">Tổng Tài khoản</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-light text-center shadow-sm">
+            <div class="card-body">
+                <h3 class="text-danger mb-1">{{printf "%.2f" (div .Stats.TotalCreditDebt 1000000000)}} tỷ VNĐ</h3>
+                <p class="text-muted mb-0">Tổng Nợ Tín dụng</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-light text-center shadow-sm">
+            <div class="card-body">
+                <h3 class="text-success mb-1">{{printf "%.2f" (div .Stats.TotalDeposits 1000000000)}} tỷ VNĐ</h3>
+                <p class="text-muted mb-0">Tổng Tiền Gửi</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card stat-card bg-light text-center shadow-sm">
+            <div class="card-body">
+                <h3 class="text-warning mb-1">{{printf "%.2f" (div .Stats.InterestProfit 1000000000)}} tỷ VNĐ</h3>
+                <p class="text-muted mb-0">Lợi nhuận Lãi suất</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Charts Row -->
+<div class="row g-4">
+    <!-- Giao dịch theo tháng - Bar Chart -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-exchange-alt"></i> Giao dịch theo tháng</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="transactionChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Phân bố khách hàng - Pie Chart -->
+    <div class="col-lg-6">
+        <div class="card">
+            <div class="card-header">
+                <h5><i class="fas fa-users"></i> Phân bố Khách hàng</h5>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <canvas id="customerChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Load Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Biểu đồ cột: Giao dịch theo tháng
+    const transactionCtx = document.getElementById('transactionChart').getContext('2d');
+    
+    // Dữ liệu từ server với error handling
+    let transactionData = [];
+    try {
+        transactionData = JSON.parse('{{.ChartData.TransactionData | toJSON}}') || [];
+    } catch (e) {
+        console.error('Error parsing transaction data:', e);
+        transactionData = [];
+    }
+    const transactionLabels = transactionData.length > 0 ? 
+        transactionData.map(item => {
+            if (item && item.month) {
+                const [year, month] = item.month.split('-');
+                return `Tháng ${parseInt(month)}`;
+            }
+            return 'N/A';
+        }) : 
+        ['Tháng 10', 'Tháng 11', 'Tháng 12'];
+    
+    const transactionCounts = transactionData.length > 0 ? 
+        transactionData.map(item => item ? item.count || 0 : 0) : 
+        [0, 0, 0];
+    
+    new Chart(transactionCtx, {
+        type: 'bar',
+        data: {
+            labels: transactionLabels,
+            datasets: [{
+                label: 'Số lượng giao dịch',
+                data: transactionCounts,
+                backgroundColor: '#007bff',
+                borderColor: '#0056b3',
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { display: false },
+                tooltip: { mode: 'index' }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: { stepSize: 1 }
+                }
+            }
+        }
+    });
+
+    // Biểu đồ tròn: Phân bổ khách hàng
+    const customerCtx = document.getElementById('customerChart').getContext('2d');
+    
+    // Dữ liệu từ server với error handling
+    let customerData = [];
+    try {
+        customerData = JSON.parse('{{.ChartData.CustomerData | toJSON}}') || [];
+    } catch (e) {
+        console.error('Error parsing customer data:', e);
+        customerData = [];
+    }
+    
+    const customerLabels = customerData.length > 0 ? 
+        customerData.map(item => item ? item.type || 'N/A' : 'N/A') : 
+        ['Khách hàng Cá nhân', 'Khách hàng Doanh nghiệp'];
+    
+    const customerCounts = customerData.length > 0 ? 
+        customerData.map(item => item ? item.count || 0 : 0) : 
+        [0, 0];
+    
+    new Chart(customerCtx, {
+        type: 'pie',
+        data: {
+            labels: customerLabels,
+            datasets: [{
+                data: customerCounts,
+                backgroundColor: ['#ffc107', '#17a2b8', '#28a745', '#dc3545'],
+                hoverOffset: 10
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { position: 'bottom' }
+            }
+        }
+    });
+</script>
+
+{{end}}

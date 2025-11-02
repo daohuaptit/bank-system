@@ -1,0 +1,23 @@
+/* static/css/style.css */
+.sidebar {
+    min-height: calc(100vh - 60px);
+    border-right: 1px solid #ddd;
+}
+
+.nav-link.active {
+    font-weight: bold;
+    color: #0056b3 !important;
+}
+
+.table th {
+    background-color: #f8f9fa;
+}
+
+.btn-outline-primary:hover {
+    background-color: #007bff;
+    color: white;
+}
+
+.card {
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}

@@ -1,0 +1,222 @@
+{{define "content"}}
+<style>
+    .card {
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+        margin-bottom: 2rem;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    .card-header {
+        background: linear-gradient(135deg, #17a2b8 0%, #6f42c1 100%);
+        color: white;
+        border-bottom: none;
+        font-weight: 600;
+        padding: 1rem 1.5rem;
+    }
+    .card-body {
+        padding: 1.5rem;
+    }
+    .btn-back {
+        background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+        border: none;
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+    .btn-back:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        color: white;
+        text-decoration: none;
+    }
+    .btn-edit {
+        background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%);
+        border: none;
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        margin-right: 0.5rem;
+    }
+    .btn-edit:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        color: white;
+        text-decoration: none;
+    }
+    .btn-delete {
+        background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+        border: none;
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+    }
+    .btn-delete:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        color: white;
+        text-decoration: none;
+    }
+    .info-item {
+        margin-bottom: 1rem;
+        padding: 1rem;
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        border-left: 4px solid #17a2b8;
+    }
+    .info-label {
+        font-weight: 600;
+        color: #495057;
+        margin-bottom: 0.5rem;
+    }
+    .info-value {
+        color: #212529;
+        font-size: 1.1rem;
+    }
+    .service-id {
+        font-family: 'Courier New', monospace;
+        background-color: #e9ecef;
+        padding: 0.5rem 1rem;
+        border-radius: 6px;
+        font-weight: 600;
+        color: #495057;
+    }
+    .fee-amount {
+        font-weight: 600;
+        color: #28a745;
+        font-size: 1.2rem;
+    }
+    .no-description {
+        color: #6c757d;
+        font-style: italic;
+    }
+</style>
+
+<a href="/bank-services" class="btn-back">
+    <i class="fas fa-arrow-left"></i> Quay lại Danh sách
+</a>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-info-circle"></i> Chi tiết Dịch vụ Ngân hàng</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-8">
+                <div class="info-item">
+                    <div class="info-label">Mã Dịch vụ</div>
+                    <div class="info-value">
+                        <span class="service-id">{{.Service.ServiceID}}</span>
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Tên Dịch vụ</div>
+                    <div class="info-value">{{.Service.Name}}</div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Mô tả Dịch vụ</div>
+                    <div class="info-value">
+                        {{if .Service.Description.Valid}}
+                            {{.Service.Description.String}}
+                        {{else}}
+                            <span class="no-description">Không có mô tả</span>
+                        {{end}}
+                    </div>
+                </div>
+                
+                <div class="info-item">
+                    <div class="info-label">Phí Dịch vụ</div>
+                    <div class="info-value">
+                        {{if .Service.Fee.Valid}}
+                            <span class="fee-amount">{{printf "%.0f" .Service.Fee.Float64}} VNĐ</span>
+                        {{else}}
+                            <span class="text-success fw-bold">Miễn phí</span>
+                        {{end}}
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="fas fa-cogs"></i> Thao tác</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="d-grid gap-2">
+                            <a href="/bank-services/{{.Service.ServiceID}}/edit" class="btn btn-edit">
+                                <i class="fas fa-edit"></i> Chỉnh sửa
+                            </a>
+                            <button onclick="confirmDelete('{{.Service.ServiceID}}', '{{.Service.Name}}')" class="btn btn-delete">
+                                <i class="fas fa-trash"></i> Xóa Dịch vụ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="card mt-3">
+                    <div class="card-header bg-light">
+                        <h6 class="mb-0"><i class="fas fa-chart-bar"></i> Thống kê</h6>
+                    </div>
+                    <div class="card-body">
+                        <div class="text-center">
+                            <div class="mb-2">
+                                <i class="fas fa-info-circle fa-2x text-primary"></i>
+                            </div>
+                            <p class="mb-1"><strong>Mã dịch vụ:</strong></p>
+                            <p class="text-muted">{{.Service.ServiceID}}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal xác nhận xóa -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteModalLabel">Xác nhận xóa dịch vụ</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p>Bạn có chắc chắn muốn xóa dịch vụ <strong id="serviceName"></strong>?</p>
+                <p class="text-danger"><small>Hành động này không thể hoàn tác!</small></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                <form id="deleteForm" method="POST" style="display: inline;">
+                    <input type="hidden" name="_method" value="DELETE">
+                    <button type="submit" class="btn btn-danger">Xóa</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function confirmDelete(serviceId, serviceName) {
+    document.getElementById('serviceName').textContent = serviceName;
+    document.getElementById('deleteForm').action = '/bank-services/' + serviceId + '/delete';
+    
+    var deleteModal = new bootstrap.Modal(document.getElementById('deleteModal'));
+    deleteModal.show();
+}
+</script>
+
+{{end}}

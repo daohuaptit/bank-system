@@ -1,0 +1,106 @@
+{{define "content"}}
+<h2>Danh sách Nhân viên</h2>
+
+<!-- Search Bar -->
+<div class="search-container" style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+    <form method="GET" action="/employees" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end;">
+        <div style="flex: 1; min-width: 200px;">
+            <label for="search" style="display: block; margin-bottom: 5px; font-weight: 500;">Tìm kiếm:</label>
+            <input type="text" id="search" name="search" placeholder="Tên nhân viên, mã nhân viên..." 
+                   value="{{.SearchQuery}}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div style="min-width: 150px;">
+            <label for="branch_id" style="display: block; margin-bottom: 5px; font-weight: 500;">Chi nhánh:</label>
+            <select id="branch_id" name="branch_id" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">Tất cả chi nhánh</option>
+                {{range .Branches}}
+                <option value="{{.BranchID}}" {{if eq $.BranchID .BranchID}}selected{{end}}>{{.BranchName}} ({{.BranchID}})</option>
+                {{end}}
+            </select>
+        </div>
+        
+        <div style="min-width: 150px;">
+            <label for="position" style="display: block; margin-bottom: 5px; font-weight: 500;">Vị trí:</label>
+            <select id="position" name="position" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">Tất cả vị trí</option>
+                {{range .Positions}}
+                <option value="{{.}}" {{if eq $.Position .}}selected{{end}}>{{.}}</option>
+                {{end}}
+            </select>
+        </div>
+        
+        <div style="display: flex; gap: 5px; align-items: end;">
+            <button type="submit" class="btn btn-primary" style="background: #007bff; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;">
+                🔍 Tìm kiếm
+            </button>
+            <a href="/employees" class="btn btn-secondary" style="background: #6c757d; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px;">
+                🗑️ Xóa bộ lọc
+            </a>
+        </div>
+    </form>
+    
+    {{if or .SearchQuery .BranchID .Position}}
+    <div style="margin-top: 10px; padding: 10px; background: #e3f2fd; border-radius: 4px; border-left: 4px solid #2196f3;">
+        <strong>Kết quả tìm kiếm:</strong>
+        {{if .SearchQuery}}"{{.SearchQuery}}"{{end}}
+        {{if .BranchID}} | Chi nhánh: {{.BranchID}}{{end}}
+        {{if .Position}} | Vị trí: {{.Position}}{{end}}
+        <span style="color: #666;">({{.TotalResults}} kết quả)</span>
+    </div>
+    {{end}}
+</div>
+
+<!-- Action Buttons -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+        <strong>Tổng số nhân viên: {{.TotalResults}}</strong>
+    </div>
+    <div>
+        <a href="/employees/new" class="btn btn-success" style="background: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-weight: 500;">
+            ➕ Thêm nhân viên mới
+        </a>
+    </div>
+</div>
+
+<table border="0" cellpadding="8" cellspacing="0" width="100%" style="background:#fff; border-radius:8px;">
+    <tr style="background:#f0f4f8;">
+        <th>Mã NV</th>
+        <th>Tên nhân viên</th>
+        <th>Chi nhánh</th>
+        <th>Vị trí</th>
+        <th>Lương cơ bản</th>
+        <th>Hành động</th>
+    </tr>
+    {{range .Employees}}
+    <tr>
+        <td>{{.EmployeeID}}</td>
+        <td>{{.Name}}</td>
+        <td>{{.BranchName}}</td>
+        <td>{{.Position}}</td>
+        <td>{{printf "%.0f" .Salary}} VND</td>
+        <td>
+            <a href="/employees/{{.EmployeeID}}/edit" class="btn btn-warning btn-sm" style="background: #ffc107; color: #212529; padding: 4px 8px; text-decoration: none; border-radius: 3px; margin-right: 5px;">
+                ✏️ Sửa
+            </a>
+            <form method="POST" action="/employees/{{.EmployeeID}}/delete" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa nhân viên {{.Name}}?')">
+                <button type="submit" class="btn btn-danger btn-sm" style="background: #dc3545; color: white; padding: 4px 8px; border: none; border-radius: 3px; cursor: pointer;">
+                    🗑️ Xóa
+                </button>
+            </form>
+            <!-- <a href="/employees/{{.EmployeeID}}/delete" class="btn btn-danger btn-sm" style="background: #dc3545; color: white; padding: 4px 8px; text-decoration: none; border-radius: 3px;" 
+               onclick="return confirm('Bạn có chắc chắn muốn xóa nhân viên {{.Name}}?')">
+                🗑️ Xóa
+            </a> -->
+        </td>
+    </tr>
+    {{end}}
+</table>
+
+{{if eq (len .Employees) 0}}
+<div style="text-align: center; padding: 40px; color: #666;">
+    <p>Không tìm thấy nhân viên nào.</p>
+    <a href="/employees/new" class="btn btn-primary">Thêm nhân viên đầu tiên</a>
+</div>
+{{end}}
+{{end}}

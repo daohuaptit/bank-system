@@ -1,0 +1,133 @@
+{{define "content"}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Chỉnh sửa khách hàng</h2>
+    <a href="/customers" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Quay lại
+    </a>
+</div>
+
+<form method="POST" action="/customers/{{.Customer.CustomerID}}/update" class="bg-light p-4 rounded border">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="customer_type" class="form-label">Loại khách hàng <span class="text-danger">*</span></label>
+                <select name="customer_type" id="customer_type" class="form-select" required onchange="toggleFields()">
+                    <option value="individual" {{if eq .Customer.CustomerType "individual"}}selected{{end}}>Cá nhân</option>
+                    <option value="organization" {{if eq .Customer.CustomerType "organization"}}selected{{end}}>Doanh nghiệp</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="branch_id" class="form-label">Chi nhánh <span class="text-danger">*</span></label>
+                <select name="branch_id" id="branch_id" class="form-select" required>
+                    <option value="">Chọn chi nhánh</option>
+                    <option value="CN01" {{if eq .Customer.BranchID "CN01"}}selected{{end}}>Chi nhánh Hà Nội</option>
+                    <option value="CN02" {{if eq .Customer.BranchID "CN02"}}selected{{end}}>Chi nhánh TP.HCM</option>
+                    <option value="CN03" {{if eq .Customer.BranchID "CN03"}}selected{{end}}>Chi nhánh Đà Nẵng</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="name" class="form-label">Tên khách hàng <span class="text-danger">*</span></label>
+                <input type="text" name="name" id="name" value="{{.Customer.Name}}" required class="form-control">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" name="email" id="email" value="{{.Customer.Email}}" class="form-control">
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label for="address" class="form-label">Địa chỉ</label>
+        <textarea name="address" id="address" class="form-control" rows="3">{{.Customer.Address}}</textarea>
+    </div>
+
+    <!-- Individual Customer Fields -->
+    <div id="individual-fields" style="display: {{if eq .Customer.CustomerType "individual"}}block{{else}}none{{end}};">
+        <h5 class="mb-3">Thông tin cá nhân</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_card_number" class="form-label">Số CMND/CCCD <span class="text-danger">*</span></label>
+                    <input type="text" name="id_card_number" id="id_card_number" value="{{if .Customer.Individual}}{{.Customer.Individual.IDCardNumber}}{{end}}" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="dob" class="form-label">Ngày sinh</label>
+                    <input type="date" name="dob" id="dob" value="{{if .Customer.Individual}}{{.Customer.Individual.DateOfBirth.Format "2006-01-02"}}{{end}}" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="occupation" class="form-label">Nghề nghiệp</label>
+            <input type="text" name="occupation" id="occupation" value="{{if .Customer.Individual}}{{.Customer.Individual.Occupation}}{{end}}" class="form-control">
+        </div>
+    </div>
+
+    <!-- Organization Customer Fields -->
+    <div id="organization-fields" style="display: {{if eq .Customer.CustomerType "organization"}}block{{else}}none{{end}};">
+        <h5 class="mb-3">Thông tin doanh nghiệp</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="tax_id" class="form-label">Mã số thuế <span class="text-danger">*</span></label>
+                    <input type="text" name="tax_id" id="tax_id" value="{{if .Customer.Organization}}{{.Customer.Organization.TaxID}}{{end}}" class="form-control">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="date_established" class="form-label">Ngày thành lập</label>
+                    <input type="date" name="date_established" id="date_established" value="{{if .Customer.Organization}}{{.Customer.Organization.DateEstablished.Format "2006-01-02"}}{{end}}" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="industry" class="form-label">Ngành nghề</label>
+            <input type="text" name="industry" id="industry" value="{{if .Customer.Organization}}{{.Customer.Organization.Industry}}{{end}}" class="form-control">
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Cập nhật khách hàng
+        </button>
+        <a href="/customers" class="btn btn-secondary">
+            <i class="fas fa-times"></i> Hủy
+        </a>
+    </div>
+</form>
+
+<script>
+function toggleFields() {
+    const customerType = document.getElementById('customer_type').value;
+    const individualFields = document.getElementById('individual-fields');
+    const organizationFields = document.getElementById('organization-fields');
+    
+    // Hide all fields first
+    individualFields.style.display = 'none';
+    organizationFields.style.display = 'none';
+    
+    // Clear required attributes
+    document.getElementById('id_card_number').required = false;
+    document.getElementById('tax_id').required = false;
+    
+    // Show relevant fields
+    if (customerType === 'individual') {
+        individualFields.style.display = 'block';
+        document.getElementById('id_card_number').required = true;
+    } else if (customerType === 'organization') {
+        organizationFields.style.display = 'block';
+        document.getElementById('tax_id').required = true;
+    }
+}
+</script>
+{{end}}

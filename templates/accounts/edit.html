@@ -1,0 +1,126 @@
+{{define "content"}}
+<h2>Sửa thông tin Tài khoản</h2>
+
+<form method="POST" action="/accounts/{{.Account.AccountID}}/update" style="max-width: 800px;">
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div>
+            <label for="account_id" style="display: block; margin-bottom: 5px; font-weight: 500;">Mã tài khoản:</label>
+            <input type="text" id="account_id" name="account_id" value="{{.Account.AccountID}}" readonly 
+                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px; background: #f8f9fa;">
+        </div>
+        
+        <div>
+            <label for="account_type" style="display: block; margin-bottom: 5px; font-weight: 500;">Loại tài khoản:</label>
+            <select id="account_type" name="account_type" required 
+                    style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="debit" {{if eq .Account.AccountTypeCode "debit"}}selected{{end}}>Gửi tiền</option>
+                <option value="saving" {{if eq .Account.AccountTypeCode "saving"}}selected{{end}}>Tiết kiệm</option>
+                <option value="credit" {{if eq .Account.AccountTypeCode "credit"}}selected{{end}}>Tín dụng</option>
+                <option value="loan" {{if eq .Account.AccountTypeCode "loan"}}selected{{end}}>Vay</option>
+            </select>
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div>
+            <label for="balance" style="display: block; margin-bottom: 5px; font-weight: 500;">Số dư (VND):</label>
+            <input type="number" id="balance" name="balance" step="1000" 
+                   value="{{if .Account.Balance.Valid}}{{printf "%.0f" .Account.Balance.Float64}}{{end}}"
+                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div>
+            <label for="credit_limit" style="display: block; margin-bottom: 5px; font-weight: 500;">Hạn mức tín dụng (VND):</label>
+            <input type="number" id="credit_limit" name="credit_limit" step="1000" 
+                   value="{{if .Account.CreditLimit.Valid}}{{printf "%.0f" .Account.CreditLimit.Float64}}{{end}}"
+                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div>
+            <label for="min_balance" style="display: block; margin-bottom: 5px; font-weight: 500;">Số dư tối thiểu (VND):</label>
+            <input type="number" id="min_balance" name="min_balance" step="1000" 
+                   value="{{if .Account.MinBalance.Valid}}{{printf "%.0f" .Account.MinBalance.Float64}}{{end}}"
+                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div>
+            <label for="customer_id" style="display: block; margin-bottom: 5px; font-weight: 500;">Mã khách hàng:</label>
+            <input type="text" id="customer_id" name="customer_id" value="{{.Account.CustomerID}}" required 
+                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+        <div>
+            <label for="branch_id" style="display: block; margin-bottom: 5px; font-weight: 500;">Mã chi nhánh:</label>
+            <input type="text" id="branch_id" name="branch_id" value="{{.Account.BranchID}}" required 
+                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div>
+            <label for="opening_employee_id" style="display: block; margin-bottom: 5px; font-weight: 500;">Mã nhân viên mở tài khoản:</label>
+            <input type="text" id="opening_employee_id" name="opening_employee_id" value="{{.Account.EmployeeID}}" required 
+                   style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+    </div>
+
+    <div style="margin-bottom: 20px;">
+        <label for="open_date" style="display: block; margin-bottom: 5px; font-weight: 500;">Ngày mở tài khoản:</label>
+        <input type="date" id="open_date" name="open_date" value="{{.Account.OpenDate.Format "2006-01-02"}}" required 
+               style="width: 200px; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+
+    <div style="display: flex; gap: 10px;">
+        <button type="submit" class="btn btn-primary" style="background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer;">
+            💾 Cập nhật tài khoản
+        </button>
+        <a href="/accounts" class="btn btn-secondary" style="background: #6c757d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">
+            ↩️ Quay lại
+        </a>
+    </div>
+</form>
+
+<script>
+// Dynamic field validation based on account type
+document.getElementById('account_type').addEventListener('change', function() {
+    const accountType = this.value;
+    const creditLimitField = document.getElementById('credit_limit');
+    const minBalanceField = document.getElementById('min_balance');
+    
+    if (accountType === 'credit' || accountType === 'loan') {
+        creditLimitField.required = true;
+        creditLimitField.disabled = false;
+        minBalanceField.required = false;
+        minBalanceField.disabled = true;
+        minBalanceField.value = '';
+    } else if (accountType === 'debit' || accountType === 'saving') {
+        creditLimitField.required = false;
+        creditLimitField.disabled = true;
+        creditLimitField.value = '';
+        minBalanceField.required = true;
+        minBalanceField.disabled = false;
+    }
+});
+
+// Initialize field states on page load
+document.addEventListener('DOMContentLoaded', function() {
+    const accountType = document.getElementById('account_type').value;
+    const creditLimitField = document.getElementById('credit_limit');
+    const minBalanceField = document.getElementById('min_balance');
+    
+    if (accountType === 'credit' || accountType === 'loan') {
+        creditLimitField.required = true;
+        creditLimitField.disabled = false;
+        minBalanceField.required = false;
+        minBalanceField.disabled = true;
+    } else if (accountType === 'debit' || accountType === 'saving') {
+        creditLimitField.required = false;
+        creditLimitField.disabled = true;
+        minBalanceField.required = true;
+        minBalanceField.disabled = false;
+    }
+});
+</script>
+{{end}}

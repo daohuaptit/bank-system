@@ -1,0 +1,112 @@
+{{define "content"}}
+<div style="max-width: 1000px; margin: 0 auto;">
+    <!-- Cảnh báo -->
+    <div style="background: #fff3cd; border: 1px solid #ffeaa7; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
+        <div style="display: flex; align-items: center; margin-bottom: 15px;">
+            <span style="font-size: 24px; margin-right: 10px;">⚠️</span>
+            <h3 style="margin: 0; color: #856404;">Không thể xóa chi nhánh</h3>
+        </div>
+        <p style="margin: 0; color: #856404;">
+            <strong>Chi nhánh "{{.Branch.BranchName}}" ({{.Branch.BranchID}})</strong> không thể xóa vì còn:
+        </p>
+        <ul style="margin: 10px 0 0 20px; color: #856404;">
+            {{if .Employees}}<li><strong>{{len .Employees}} nhân viên</strong> đang làm việc tại đây</li>{{end}}
+            {{if .Customers}}<li><strong>{{len .Customers}} khách hàng</strong> đang sử dụng dịch vụ</li>{{end}}
+        </ul>
+        <p style="margin: 10px 0 0 0; color: #856404;">
+            Để xóa chi nhánh này, bạn cần chuyển tất cả nhân viên và khách hàng sang chi nhánh khác trước.
+        </p>
+    </div>
+
+    <!-- Danh sách nhân viên -->
+    {{if .Employees}}
+    <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
+        <h4 style="margin-top: 0; color: #495057;">👥 Danh sách nhân viên cần chuyển ({{len .Employees}} người)</h4>
+        <div style="max-height: 300px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #e9ecef;">
+                        <th style="padding: 10px; border: 1px solid #dee2e6; text-align: left;">Mã NV</th>
+                        <th style="padding: 10px; border: 1px solid #dee2e6; text-align: left;">Tên</th>
+                        <th style="padding: 10px; border: 1px solid #dee2e6; text-align: left;">Vị trí</th>
+                        <th style="padding: 10px; border: 1px solid #dee2e6; text-align: left;">Ngày vào làm</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Employees}}
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #dee2e6;">{{.EmployeeID}}</td>
+                        <td style="padding: 8px; border: 1px solid #dee2e6;">{{.Name}}</td>
+                        <td style="padding: 8px; border: 1px solid #dee2e6;">{{.Position}}</td>
+                        <td style="padding: 8px; border: 1px solid #dee2e6;">{{.HireDate.Format "2/1/2006"}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{end}}
+
+    <!-- Danh sách khách hàng -->
+    {{if .Customers}}
+    <div style="background: #f8f9fa; border-radius: 8px; padding: 20px; margin-bottom: 30px;">
+        <h4 style="margin-top: 0; color: #495057;">👤 Danh sách khách hàng cần chuyển ({{len .Customers}} người)</h4>
+        <div style="max-height: 300px; overflow-y: auto;">
+            <table style="width: 100%; border-collapse: collapse;">
+                <thead>
+                    <tr style="background: #e9ecef;">
+                        <th style="padding: 10px; border: 1px solid #dee2e6; text-align: left;">Mã KH</th>
+                        <th style="padding: 10px; border: 1px solid #dee2e6; text-align: left;">Tên</th>
+                        <th style="padding: 10px; border: 1px solid #dee2e6; text-align: left;">Loại</th>
+                        <th style="padding: 10px; border: 1px solid #dee2e6; text-align: left;">Email</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .Customers}}
+                    <tr>
+                        <td style="padding: 8px; border: 1px solid #dee2e6;">{{.CustomerID}}</td>
+                        <td style="padding: 8px; border: 1px solid #dee2e6;">{{.Name}}</td>
+                        <td style="padding: 8px; border: 1px solid #dee2e6;">{{.Type}}</td>
+                        <td style="padding: 8px; border: 1px solid #dee2e6;">{{.Email}}</td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {{end}}
+
+    <!-- Form chuyển nhân viên và khách hàng -->
+    <div style="background: #e3f2fd; border-radius: 8px; padding: 20px;">
+        <h4 style="margin-top: 0; color: #1976d2;">🔄 Chuyển nhân viên và khách hàng sang chi nhánh khác</h4>
+        <form method="POST" action="/branches/{{.Branch.BranchID}}/transfer" onsubmit="return confirm('Bạn có chắc chắn muốn chuyển {{len .Employees}} nhân viên và {{len .Customers}} khách hàng sang chi nhánh mới và xóa chi nhánh này?')">
+            <div style="margin-bottom: 15px;">
+                <label for="new_branch_id" style="display: block; margin-bottom: 5px; font-weight: 500;">
+                    Chọn chi nhánh đích <span style="color: red;">*</span>:
+                </label>
+                <select id="new_branch_id" name="new_branch_id" required
+                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                    <option value="">-- Chọn chi nhánh đích --</option>
+                    {{range .OtherBranches}}
+                    <option value="{{.BranchID}}">{{.BranchName}} ({{.BranchID}})</option>
+                    {{end}}
+                </select>
+                <small style="color: #666; display: block; margin-top: 5px;">
+                    Tất cả {{len .Employees}} nhân viên và {{len .Customers}} khách hàng sẽ được chuyển sang chi nhánh được chọn
+                </small>
+            </div>
+
+            <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px;">
+                <a href="/branches" class="btn btn-secondary" 
+                   style="background: #6c757d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">
+                    ❌ Hủy
+                </a>
+                <button type="submit" class="btn btn-warning" 
+                        style="background: #ffc107; color: #212529; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: 500;">
+                    🔄 Chuyển & Xóa chi nhánh
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{{end}} 

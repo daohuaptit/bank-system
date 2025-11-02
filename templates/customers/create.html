@@ -1,0 +1,134 @@
+{{define "content"}}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Thêm khách hàng mới</h2>
+    <a href="/customers" class="btn btn-secondary">
+        <i class="fas fa-arrow-left"></i> Quay lại
+    </a>
+</div>
+
+<form method="POST" action="/customers/create" class="bg-light p-4 rounded border">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="type" class="form-label">Loại khách hàng <span class="text-danger">*</span></label>
+                <select name="type" id="customer_type" class="form-select" required onchange="toggleFields()">
+                    <option value="">Chọn loại khách hàng</option>
+                    <option value="individual">Cá nhân</option>
+                    <option value="organization">Doanh nghiệp</option>
+                </select>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="branch_id" class="form-label">Chi nhánh <span class="text-danger">*</span></label>
+                <select name="branch_id" id="branch_id" class="form-select" required>
+                    <option value="">Chọn chi nhánh</option>
+                    {{range .Branches}}
+                    <option value="{{.BranchID}}">{{.BranchName}}</option>
+                    {{end}}
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="name" class="form-label">Tên khách hàng <span class="text-danger">*</span></label>
+                <input type="text" name="name" id="name" required class="form-control" placeholder="Nhập tên khách hàng">
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" name="email" id="email" class="form-control" placeholder="Nhập email">
+            </div>
+        </div>
+    </div>
+
+    <div class="mb-3">
+        <label for="address" class="form-label">Địa chỉ</label>
+        <textarea name="address" id="address" class="form-control" rows="3" placeholder="Nhập địa chỉ"></textarea>
+    </div>
+
+    <!-- Individual Customer Fields -->
+    <div id="individual-fields" style="display: none;">
+        <h5 class="mb-3">Thông tin cá nhân</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="id_number" class="form-label">Số CMND/CCCD <span class="text-danger">*</span></label>
+                    <input type="text" name="id_number" id="id_card_number" class="form-control" placeholder="Nhập số CMND/CCCD">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="date_of_birth" class="form-label">Ngày sinh</label>
+                    <input type="date" name="date_of_birth" id="dob" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="job" class="form-label">Nghề nghiệp</label>
+            <input type="text" name="job" id="occupation" class="form-control" placeholder="Nhập nghề nghiệp">
+        </div>
+    </div>
+
+    <!-- Organization Customer Fields -->
+    <div id="organization-fields" style="display: none;">
+        <h5 class="mb-3">Thông tin doanh nghiệp</h5>
+        <div class="row">
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="tax_number" class="form-label">Mã số thuế <span class="text-danger">*</span></label>
+                    <input type="text" name="tax_number" id="tax_id" class="form-control" placeholder="Nhập mã số thuế">
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="mb-3">
+                    <label for="date_established" class="form-label">Ngày thành lập</label>
+                    <input type="date" name="date_established" id="date_established" class="form-control">
+                </div>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label for="industry" class="form-label">Ngành nghề</label>
+            <input type="text" name="industry" id="industry" class="form-control" placeholder="Nhập ngành nghề">
+        </div>
+    </div>
+
+    <div class="d-flex gap-2">
+        <button type="submit" class="btn btn-primary">
+            <i class="fas fa-save"></i> Lưu khách hàng
+        </button>
+        <a href="/customers" class="btn btn-secondary">
+            <i class="fas fa-times"></i> Hủy
+        </a>
+    </div>
+</form>
+
+<script>
+function toggleFields() {
+    const customerType = document.getElementById('customer_type').value;
+    const individualFields = document.getElementById('individual-fields');
+    const organizationFields = document.getElementById('organization-fields');
+    
+    // Hide all fields first
+    individualFields.style.display = 'none';
+    organizationFields.style.display = 'none';
+    
+    // Clear required attributes
+    document.getElementById('id_card_number').required = false;
+    document.getElementById('tax_id').required = false;
+    
+    // Show relevant fields
+    if (customerType === 'individual') {
+        individualFields.style.display = 'block';
+        document.getElementById('id_card_number').required = true;
+    } else if (customerType === 'organization') {
+        organizationFields.style.display = 'block';
+        document.getElementById('tax_id').required = true;
+    }
+}
+</script>
+{{end}}

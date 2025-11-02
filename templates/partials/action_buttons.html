@@ -1,0 +1,5 @@
+<!-- templates/partials/action_buttons.html -->
+{{define "partials/action_buttons"}}
+<a href="/edit/{{.ID}}" class="btn btn-sm btn-outline-primary">Sửa</a>
+<a href="/delete/{{.ID}}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Xóa khách hàng này?')">Xóa</a>
+{{end}}

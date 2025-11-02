@@ -1,0 +1,135 @@
+{{define "content"}}
+<style>
+    .card {
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+        margin-bottom: 2rem;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom: none;
+        font-weight: 600;
+        padding: 1rem 1.5rem;
+    }
+    .card-body {
+        padding: 1.5rem;
+    }
+    .table-responsive {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .table th {
+        background-color: #f8f9fa;
+        border-top: none;
+        font-weight: 600;
+        color: #495057;
+    }
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.4em 0.8em;
+    }
+    .badge-danger {
+        background-color: #dc3545;
+    }
+    .badge-success {
+        background-color: #28a745;
+    }
+    .badge-warning {
+        background-color: #ffc107;
+        color: #212529;
+    }
+    .no-data {
+        text-align: center;
+        padding: 2rem;
+        color: #6c757d;
+        font-style: italic;
+    }
+    .back-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+    .back-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        color: white;
+        text-decoration: none;
+    }
+</style>
+
+<a href="/reports" class="back-btn">
+    <i class="fas fa-arrow-left"></i> Quay lại Báo cáo
+</a>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-credit-card"></i> Tài khoản Tín dụng - Nợ Tồn đọng</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-3">Danh sách các tài khoản tín dụng có nợ, sắp xếp theo mức nợ giảm dần</p>
+        
+        {{if .CreditAccounts}}
+        <div class="alert alert-info">
+            <strong>Tìm thấy {{len .CreditAccounts}} tài khoản tín dụng có nợ tồn đọng</strong>
+        </div>
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Mã Tài khoản</th>
+                        <th>Tên Khách hàng</th>
+                        <th>Chi nhánh</th>
+                        <th>Hạn mức</th>
+                        <th>Số nợ hiện tại</th>
+                        <th>Hạn mức còn lại</th>
+                        <th>Trạng thái</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range .CreditAccounts}}
+                    <tr>
+                        <td><code>{{.AccountID}}</code></td>
+                        <td>{{.CustomerName}}</td>
+                        <td>{{.BranchName}}</td>
+                        <td>{{printf "%.0f" .CreditLimit}} VNĐ</td>
+                        <td class="text-danger fw-bold">{{printf "%.0f" .CurrentDebt}} VNĐ</td>
+                        <td>{{printf "%.0f" .AvailableCredit}} VNĐ</td>
+                        <td>
+                            {{$availableCredit := .AvailableCredit}}
+                            {{if lt $availableCredit 1000000.0}}
+                            <span class="badge badge-danger">Cảnh báo</span>
+                            <small class="text-muted d-block">Hạn mức còn lại thấp</small>
+                            {{else if lt $availableCredit 5000000.0}}
+                            <span class="badge badge-warning">Chú ý</span>
+                            <small class="text-muted d-block">Hạn mức còn lại trung bình</small>
+                            {{else}}
+                            <span class="badge badge-success">Bình thường</span>
+                            <small class="text-muted d-block">Hạn mức còn lại cao</small>
+                            {{end}}
+                        </td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{else}}
+        <div class="no-data">
+            <i class="fas fa-info-circle fa-2x mb-2"></i>
+            <p>Không có tài khoản tín dụng nào có nợ tồn đọng</p>
+        </div>
+        {{end}}
+    </div>
+</div>
+
+{{end}}

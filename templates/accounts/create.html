@@ -1,0 +1,132 @@
+{{define "content"}}
+<h2>Thêm Tài khoản Mới</h2>
+
+<form method="POST" action="/accounts/create" style="max-width: 600px;">
+    <div class="form-group" style="margin-bottom: 16px;">
+        <label for="account_type">Loại tài khoản:</label>
+        <select id="account_type" name="account_type" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="">Chọn loại tài khoản</option>
+            <option value="debit">Gửi tiền (Debit)</option>
+            <option value="saving">Tiết kiệm (Saving)</option>
+            <option value="credit">Tín dụng (Credit)</option>
+            <option value="loan">Vay (Loan)</option>
+        </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 16px;">
+        <label for="customer_id">Khách hàng:</label>
+        <select id="customer_id" name="customer_id" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="">Chọn khách hàng</option>
+            {{range .Customers}}
+            <option value="{{.id}}">{{.id}} - {{.name}}</option>
+            {{end}}
+        </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 16px;">
+        <label for="branch_id">Chi nhánh:</label>
+        <select id="branch_id" name="branch_id" required style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="">Chọn chi nhánh</option>
+            {{range .Branches}}
+            <option value="{{.id}}">{{.id}} - {{.name}}</option>
+            {{end}}
+        </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 16px;">
+        <label for="opening_employee_id">Nhân viên mở tài khoản:</label>
+        <select id="opening_employee_id" name="opening_employee_id" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+            <option value="">Chọn nhân viên (tùy chọn)</option>
+            {{range .Employees}}
+            <option value="{{.id}}">{{.id}} - {{.name}}</option>
+            {{end}}
+        </select>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 16px;">
+        <label for="balance">Số dư ban đầu:</label>
+        <input type="number" id="balance" name="balance" value="0" min="0" step="1000" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+    </div>
+
+    <div class="form-group" style="margin-bottom: 16px;" id="credit_limit_group">
+        <label for="credit_limit">Hạn mức tín dụng:</label>
+        <input type="number" id="credit_limit" name="credit_limit" value="0" min="0" step="1000" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        <small style="color: #666;">Bắt buộc cho tài khoản tín dụng và vay</small>
+    </div>
+
+    <div class="form-group" style="margin-bottom: 16px;" id="min_balance_group">
+        <label for="min_balance">Số dư tối thiểu:</label>
+        <input type="number" id="min_balance" name="min_balance" value="0" min="0" step="1000" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        <small style="color: #666;">Bắt buộc cho tài khoản gửi tiền và tiết kiệm</small>
+    </div>
+
+    <div style="margin-top: 24px;">
+        <button type="submit" class="btn btn-primary" style="background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; margin-right: 10px;">Tạo Tài khoản</button>
+        <a href="/accounts" class="btn btn-secondary" style="background: #6c757d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">Hủy</a>
+    </div>
+</form>
+
+<script>
+// Show/hide fields based on account type
+document.getElementById('account_type').addEventListener('change', function() {
+    const accountType = this.value;
+    const creditLimitGroup = document.getElementById('credit_limit_group');
+    const minBalanceGroup = document.getElementById('min_balance_group');
+    const creditLimitInput = document.getElementById('credit_limit');
+    const minBalanceInput = document.getElementById('min_balance');
+    
+    if (accountType === 'credit' || accountType === 'loan') {
+        creditLimitGroup.style.display = 'block';
+        minBalanceGroup.style.display = 'none';
+        creditLimitInput.required = true;
+        minBalanceInput.required = false;
+        minBalanceInput.value = '';
+    } else if (accountType === 'debit' || accountType === 'saving') {
+        creditLimitGroup.style.display = 'none';
+        minBalanceGroup.style.display = 'block';
+        creditLimitInput.required = false;
+        minBalanceInput.required = true;
+        creditLimitInput.value = '';
+    } else {
+        creditLimitGroup.style.display = 'block';
+        minBalanceGroup.style.display = 'block';
+        creditLimitInput.required = false;
+        minBalanceInput.required = false;
+    }
+});
+
+// Form validation
+document.querySelector('form').addEventListener('submit', function(e) {
+    const accountType = document.getElementById('account_type').value;
+    const creditLimit = document.getElementById('credit_limit').value;
+    const minBalance = document.getElementById('min_balance').value;
+    const customerId = document.getElementById('customer_id').value;
+    const branchId = document.getElementById('branch_id').value;
+    
+    // Kiểm tra các trường bắt buộc
+    if (!customerId) {
+        e.preventDefault();
+        alert('Vui lòng chọn khách hàng');
+        return false;
+    }
+    
+    if (!branchId) {
+        e.preventDefault();
+        alert('Vui lòng chọn chi nhánh');
+        return false;
+    }
+    
+    if ((accountType === 'credit' || accountType === 'loan') && (!creditLimit || creditLimit <= 0)) {
+        e.preventDefault();
+        alert('Tài khoản tín dụng và vay phải có hạn mức tín dụng lớn hơn 0');
+        return false;
+    }
+    
+    if ((accountType === 'debit' || accountType === 'saving') && (!minBalance || minBalance < 0)) {
+        e.preventDefault();
+        alert('Tài khoản gửi tiền và tiết kiệm phải có số dư tối thiểu');
+        return false;
+    }
+});
+</script>
+{{end}}

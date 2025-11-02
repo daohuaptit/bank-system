@@ -1,0 +1,91 @@
+{{define "content"}}
+<style>
+    .report-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        padding: 2rem;
+        margin-bottom: 2rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-decoration: none;
+        display: block;
+    }
+    .report-section:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        color: white;
+        text-decoration: none;
+    }
+    .report-section h3 {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    .report-section p {
+        font-size: 1rem;
+        opacity: 0.9;
+        margin-bottom: 0;
+    }
+    .report-icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.8;
+    }
+    .section-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 2rem;
+        margin-top: 2rem;
+    }
+    .header {
+        text-align: center;
+        margin-bottom: 3rem;
+    }
+    .header h1 {
+        color: #2c3e50;
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin-bottom: 0.5rem;
+    }
+    .header p {
+        color: #6c757d;
+        font-size: 1.1rem;
+    }
+</style>
+
+<div class="header">
+    <h1><i class="fas fa-chart-line"></i> Báo cáo & Thống kê</h1>
+    <p>Tổng quan tình hình tài chính và hoạt động ngân hàng</p>
+</div>
+
+<div class="section-grid">
+    <!-- Section 1: Top 10 Khách hàng có Tiền gửi Nhiều nhất -->
+    <a href="/reports/top-customers" class="report-section">
+        <div class="text-center">
+            <div class="report-icon">🏆</div>
+            <h3>Top 10 Khách hàng</h3>
+            <p>Liệt kê thông tin của 10 khách hàng có tổng số tiền gửi trên các tài khoản của họ là nhiều nhất</p>
+        </div>
+    </a>
+
+    <!-- Section 2: Tài khoản Tín dụng - Nợ Tồn đọng -->
+    <a href="/reports/credit-accounts" class="report-section">
+        <div class="text-center">
+            <div class="report-icon">💳</div>
+            <h3>Tài khoản Tín dụng</h3>
+            <p>Liệt kê thông tin các tài khoản tín dụng cùng tổng số nợ tồn đọng, sắp xếp theo thứ tự giảm dần số dư nợ</p>
+        </div>
+    </a>
+
+    <!-- Section 3: Lãi suất Khách hàng -->
+    <a href="/reports/interest-payments" class="report-section">
+        <div class="text-center">
+            <div class="report-icon">💰</div>
+            <h3>Lãi suất Khách hàng</h3>
+            <p>Hiển thị tổng số tiền ngân hàng cần phải trả lãi cho khách hàng trên các tài khoản gửi tiền của khách hàng cá nhân và doanh nghiệp</p>
+        </div>
+    </a>
+</div>
+
+{{end}}

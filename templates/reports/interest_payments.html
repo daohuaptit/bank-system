@@ -1,0 +1,196 @@
+{{define "content"}}
+<style>
+    .card {
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+        margin-bottom: 2rem;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom: none;
+        font-weight: 600;
+        padding: 1rem 1.5rem;
+    }
+    .card-body {
+        padding: 1.5rem;
+    }
+    .summary-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 12px;
+        padding: 1.5rem;
+        margin-bottom: 1rem;
+    }
+    .summary-card h5 {
+        margin-bottom: 0.5rem;
+        font-weight: 600;
+    }
+    .summary-card .value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+    }
+    .summary-card .label {
+        font-size: 0.9rem;
+        opacity: 0.9;
+    }
+    .filter-section {
+        background-color: #f8f9fa;
+        border-radius: 8px;
+        padding: 1rem;
+        margin-bottom: 2rem;
+    }
+    .btn-filter {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+    }
+    .btn-filter:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    .back-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+    .back-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        color: white;
+        text-decoration: none;
+    }
+</style>
+
+<a href="/reports" class="back-btn">
+    <i class="fas fa-arrow-left"></i> Quay lại Báo cáo
+</a>
+
+<!-- Filter Section -->
+<div class="filter-section">
+    <div class="row align-items-center">
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Tháng:</label>
+            <select class="form-select" id="monthSelect">
+                {{range .Months}}
+                <option value="{{.Value}}" {{if eq .Value $.CurrentMonth}}selected{{end}}>{{.Name}}</option>
+                {{end}}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label fw-bold">Năm:</label>
+            <select class="form-select" id="yearSelect">
+                {{range .Years}}
+                <option value="{{.}}" {{if eq . $.CurrentYear}}selected{{end}}>{{.}}</option>
+                {{end}}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <button class="btn btn-filter mt-4" onclick="applyFilter()">
+                <i class="fas fa-filter"></i> Áp dụng bộ lọc
+            </button>
+        </div>
+        <div class="col-md-3 text-end">
+            <small class="text-muted">Cập nhật: {{.CurrentDate}}</small>
+        </div>
+    </div>
+</div>
+
+<!-- Interest Summary Cards -->
+<div class="row mb-4">
+    <div class="col-md-4">
+        <div class="summary-card">
+            <h5><i class="fas fa-users"></i> Khách hàng Cá nhân</h5>
+            <div class="value">{{printf "%.2f" (div .InterestSummary.IndividualInterest 1000000000)}} tỷ VNĐ</div>
+            <div class="label">Lãi phải trả (5%/năm)</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="summary-card">
+            <h5><i class="fas fa-building"></i> Khách hàng Doanh nghiệp</h5>
+            <div class="value">{{printf "%.2f" (div .InterestSummary.OrganizationInterest 1000000000)}} tỷ VNĐ</div>
+            <div class="label">Lãi phải trả (3%/năm)</div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="summary-card">
+            <h5><i class="fas fa-calculator"></i> Tổng Lãi Phải trả</h5>
+            <div class="value">{{printf "%.2f" (div .InterestSummary.TotalInterestPaid 1000000000)}} tỷ VNĐ</div>
+            <div class="label">Tháng {{.CurrentMonth}}/{{.CurrentYear}}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Interest Details -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-percentage"></i> Chi tiết Lãi suất Tháng {{.CurrentMonth}}/{{.CurrentYear}}</h5>
+    </div>
+    <div class="card-body">
+        <div class="row">
+            <div class="col-md-6">
+                <h6 class="text-success"><i class="fas fa-arrow-up"></i> Lãi Thu được</h6>
+                <ul class="list-unstyled">
+                    <li><strong>Tài khoản Tín dụng:</strong> {{printf "%.2f" (div .InterestSummary.TotalInterestEarned 1000000000)}} tỷ VNĐ</li>
+                    <li><small class="text-muted">Lãi suất: 12%/năm</small></li>
+                </ul>
+            </div>
+            <div class="col-md-6">
+                <h6 class="text-danger"><i class="fas fa-arrow-down"></i> Lãi Phải trả</h6>
+                <ul class="list-unstyled">
+                    <li><strong>Khách hàng Cá nhân:</strong> {{printf "%.2f" (div .InterestSummary.IndividualInterest 1000000000)}} tỷ VNĐ</li>
+                    <li><strong>Khách hàng Doanh nghiệp:</strong> {{printf "%.2f" (div .InterestSummary.OrganizationInterest 1000000000)}} tỷ VNĐ</li>
+                    <li><small class="text-muted">Lãi suất: 5%/năm (cá nhân), 3%/năm (doanh nghiệp)</small></li>
+                </ul>
+            </div>
+        </div>
+        
+        <hr>
+        
+        <div class="row">
+            <div class="col-12">
+                <div class="alert {{if lt .InterestSummary.NetInterestIncome 0.0}}alert-danger{{else}}alert-success{{end}}">
+                    <h6 class="mb-1">
+                        <i class="fas fa-calculator"></i> 
+                        Lợi nhuận Lãi suất Ròng: 
+                        <strong>{{printf "%.2f" (div .InterestSummary.NetInterestIncome 1000000000)}} tỷ VNĐ</strong>
+                    </h6>
+                    <small>
+                        {{$netIncome := .InterestSummary.NetInterestIncome}}
+                        {{if lt $netIncome 0.0}}
+                        Ngân hàng đang lỗ từ hoạt động lãi suất
+                        {{else}}
+                        Ngân hàng có lãi từ hoạt động lãi suất
+                        {{end}}
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function applyFilter() {
+    const month = document.getElementById('monthSelect').value;
+    const year = document.getElementById('yearSelect').value;
+    
+    // Redirect với query parameters
+    window.location.href = `/reports/interest-payments?month=${month}&year=${year}`;
+}
+</script>
+
+{{end}}

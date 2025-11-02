@@ -1,0 +1,49 @@
+{{define "content"}}
+<h2>Chỉnh sửa Chi nhánh</h2>
+
+<div style="max-width: 600px; margin: 0 auto;">
+    <form method="POST" action="/branches/{{.Branch.BranchID}}/update" style="background: #f8f9fa; padding: 30px; border-radius: 8px;">
+        <div style="margin-bottom: 20px;">
+            <label for="branch_id" style="display: block; margin-bottom: 5px; font-weight: 500;">Mã chi nhánh:</label>
+            <input type="text" id="branch_id" name="branch_id" value="{{.Branch.BranchID}}" readonly 
+                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; background: #f8f9fa; color: #6c757d;">
+            <small style="color: #666;">Mã chi nhánh không thể thay đổi</small>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label for="branch_name" style="display: block; margin-bottom: 5px; font-weight: 500;">Tên chi nhánh <span style="color: red;">*</span>:</label>
+            <input type="text" id="branch_name" name="branch_name" value="{{.Branch.BranchName}}" required 
+                   style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;"
+                   placeholder="VD: Chi nhánh Quận 1, Chi nhánh Quận 2...">
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label for="address" style="display: block; margin-bottom: 5px; font-weight: 500;">Địa chỉ:</label>
+            <textarea id="address" name="address" rows="3" 
+                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; resize: vertical;"
+                      placeholder="Địa chỉ chi tiết của chi nhánh...">{{.Branch.Address}}</textarea>
+        </div>
+
+        <div style="margin-bottom: 20px;">
+            <label for="manager_id" style="display: block; margin-bottom: 5px; font-weight: 500;">Quản lý chi nhánh:</label>
+            <select id="manager_id" name="manager_id" 
+                    style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px;">
+                <option value="">-- Chọn quản lý --</option>
+                {{range .Employees}}
+                <option value="{{.EmployeeID}}" {{if eq .EmployeeID $.Branch.ManagerID}}selected{{end}}>{{.Name}} ({{.EmployeeID}})</option>
+                {{end}}
+            </select>
+            <small style="color: #666;">Chọn nhân viên làm quản lý chi nhánh (có thể để trống)</small>
+        </div>
+
+        <div style="display: flex; gap: 10px; justify-content: flex-end; margin-top: 30px;">
+            <a href="/branches" class="btn btn-secondary" style="background: #6c757d; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px;">
+                ❌ Hủy
+            </a>
+            <button type="submit" class="btn btn-primary" style="background: #007bff; color: white; padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-weight: 500;">
+                ✅ Cập nhật
+            </button>
+        </div>
+    </form>
+</div>
+{{end}}

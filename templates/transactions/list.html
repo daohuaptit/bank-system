@@ -1,0 +1,176 @@
+{{define "content"}}
+<h2>Danh sách Giao dịch</h2>
+<!-- Success Message -->\{{if .SuccessMessage}}\<div class="alert alert-success alert-dismissible fade show" role="alert">\    <i class="fas fa-check-circle"></i>\    <strong>Thành công:</strong> {{.SuccessMessage}}\    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>\</div>\{{end}}
+
+<!-- Search Bar -->
+<div class="search-container" style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+    <form method="GET" action="/transactions" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end;">
+        <div style="flex: 1; min-width: 200px;">
+            <label for="search" style="display: block; margin-bottom: 5px; font-weight: 500;">Tìm kiếm:</label>
+            <input type="text" id="search" name="search" placeholder="Mã giao dịch, tên khách hàng..." 
+                   value="{{.SearchQuery}}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div style="min-width: 150px;">
+            <label for="transaction_type" style="display: block; margin-bottom: 5px; font-weight: 500;">Loại giao dịch:</label>
+            <select id="transaction_type" name="transaction_type" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">Tất cả loại</option>
+                <option value="deposit" {{if eq .TransactionType "deposit"}}selected{{end}}>Gửi tiền</option>
+                <option value="withdraw" {{if eq .TransactionType "withdraw"}}selected{{end}}>Rút tiền</option>
+                <option value="transfer" {{if eq .TransactionType "transfer"}}selected{{end}}>Chuyển khoản</option>
+                <option value="payment" {{if eq .TransactionType "payment"}}selected{{end}}>Thanh toán</option>
+                <option value="loan" {{if eq .TransactionType "loan"}}selected{{end}}>Vay</option>
+                <option value="repayment" {{if eq .TransactionType "repayment"}}selected{{end}}>Trả nợ</option>
+            </select>
+        </div>
+        
+        <div style="min-width: 120px;">
+            <label for="state" style="display: block; margin-bottom: 5px; font-weight: 500;">Trạng thái:</label>
+            <select id="state" name="state" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">Tất cả</option>
+                <option value="success" {{if eq .State "success"}}selected{{end}}>Thành công</option>
+                <option value="failed" {{if eq .State "failed"}}selected{{end}}>Thất bại</option>
+                <option value="in-progress" {{if eq .State "in-progress"}}selected{{end}}>Đang xử lý</option>
+            </select>
+        </div>
+        
+        <div style="min-width: 150px;">
+            <label for="start_date" style="display: block; margin-bottom: 5px; font-weight: 500;">Từ ngày:</label>
+            <input type="date" id="start_date" name="start_date" value="{{.StartDate}}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div style="min-width: 150px;">
+            <label for="end_date" style="display: block; margin-bottom: 5px; font-weight: 500;">Đến ngày:</label>
+            <input type="date" id="end_date" name="end_date" value="{{.EndDate}}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div style="display: flex; gap: 5px; align-items: end;">
+            <button type="submit" class="btn btn-primary" style="background: #007bff; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;">
+                🔍 Tìm kiếm
+            </button>
+            <a href="/transactions" class="btn btn-secondary" style="background: #6c757d; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px;">
+                🗑️ Xóa bộ lọc
+            </a>
+        </div>
+    </form>
+    
+    {{if .SearchQuery}}
+    <div style="margin-top: 10px; padding: 10px; background: #e3f2fd; border-radius: 4px; border-left: 4px solid #2196f3;">
+        <strong>Kết quả tìm kiếm:</strong> "{{.SearchQuery}}" 
+        {{if .TransactionType}} | Loại: {{.TransactionType}} {{end}}
+        {{if .State}} | Trạng thái: {{.State}} {{end}}
+        <span style="color: #666;">({{.TotalResults}} kết quả)</span>
+    </div>
+    {{end}}
+</div>
+
+<!-- Pagination Info -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; padding: 10px; background: #f8f9fa; border-radius: 4px;">
+    <div>
+        <strong>Hiển thị {{.StartIndex}}-{{.EndIndex}} trong tổng số {{.TotalResults}} giao dịch</strong>
+    </div>
+    <div>
+        {{if gt .TotalPages 1}}
+        <span style="color: #666;">Trang {{.CurrentPage}}/{{.TotalPages}}</span>
+        {{end}}
+    </div>
+</div>
+
+<table border="0" cellpadding="8" cellspacing="0" width="100%" style="background:#fff; border-radius:8px;">
+    <tr style="background:#f0f4f8;">
+        <th>Mã giao dịch</th>
+        <th>Loại</th>
+        <th>Số tiền</th>
+        <th>Ngày</th>
+        <th>Trạng thái</th>
+        <th>Tài khoản</th>
+        <th>Khách hàng</th>
+        <th>Nhân viên</th>
+        <th>Mô tả</th>
+    </tr>
+    {{range .Transactions}}
+    <tr>
+        <td>{{.TransactionID}}</td>
+        <td>
+            {{if eq .TransactionType "deposit"}}<span style="background:#e8f5e8; color:#2e7d32; border-radius:4px; padding:2px 8px;">Gửi tiền</span>{{end}}
+            {{if eq .TransactionType "withdraw"}}<span style="background:#fff3e0; color:#f57c00; border-radius:4px; padding:2px 8px;">Rút tiền</span>{{end}}
+            {{if eq .TransactionType "transfer"}}<span style="background:#e3f2fd; color:#1976d2; border-radius:4px; padding:2px 8px;">Chuyển khoản</span>{{end}}
+            {{if eq .TransactionType "payment"}}<span style="background:#f3e5f5; color:#7b1fa2; border-radius:4px; padding:2px 8px;">Thanh toán</span>{{end}}
+            {{if eq .TransactionType "loan"}}<span style="background:#fbeaea; color:#d32f2f; border-radius:4px; padding:2px 8px;">Vay</span>{{end}}
+            {{if eq .TransactionType "repayment"}}<span style="background:#e0f2f1; color:#00695c; border-radius:4px; padding:2px 8px;">Trả nợ</span>{{end}}
+        </td>
+        <td>
+            {{if lt .Amount 0.0}}
+                <span style="color:#d32f2f; font-weight:bold;">{{printf "%0.0f" .Amount}} VND</span>
+            {{else}}
+                <span style="color:#388e3c; font-weight:bold;">{{printf "%0.0f" .Amount}} VND</span>
+            {{end}}
+        </td>
+        <td>{{.Date.Format "2/1/2006 15:04"}}</td>
+        <td>
+            {{if eq .State "success"}}<span style="background:#e8f5e8; color:#2e7d32; border-radius:4px; padding:2px 8px;">✓ Thành công</span>{{end}}
+            {{if eq .State "failed"}}<span style="background:#ffebee; color:#c62828; border-radius:4px; padding:2px 8px;">✗ Thất bại</span>{{end}}
+            {{if eq .State "in-progress"}}<span style="background:#fff3e0; color:#f57c00; border-radius:4px; padding:2px 8px;">⏳ Đang xử lý</span>{{end}}
+        </td>
+        <td>{{.AccountID}}</td>
+        <td>{{.CustomerName}}</td>
+        <td>{{.EmployeeName}}</td>
+        <td>{{.Description}}</td>
+    </tr>
+    {{end}}
+</table>
+
+{{if not .Transactions}}
+<div style="text-align: center; padding: 40px; color: #666;">
+    <h3>Không tìm thấy giao dịch nào</h3>
+    <p>Hãy thử thay đổi tiêu chí tìm kiếm hoặc <a href="/transactions">xem tất cả giao dịch</a></p>
+</div>
+{{end}}
+
+<!-- Pagination -->
+{{if gt .TotalPages 1}}
+<div style="display: flex; justify-content: center; margin-top: 20px;">
+    <nav>
+        <ul style="display: flex; list-style: none; gap: 5px; margin: 0; padding: 0;">
+            <!-- Previous Page -->
+            {{if gt .CurrentPage 1}}
+            <li>
+                <a href="?page={{sub .CurrentPage 1}}{{if .SearchQuery}}&search={{.SearchQuery}}{{end}}{{if .TransactionType}}&transaction_type={{.TransactionType}}{{end}}{{if .State}}&state={{.State}}{{end}}{{if .StartDate}}&start_date={{.StartDate}}{{end}}{{if .EndDate}}&end_date={{.EndDate}}{{end}}" 
+                   style="padding: 8px 12px; border: 1px solid #ddd; text-decoration: none; color: #007bff; border-radius: 4px;">
+                    ← Trước
+                </a>
+            </li>
+            {{end}}
+            
+            <!-- Page Numbers -->
+            {{range $i := .PageNumbers}}
+                {{if eq $i $.CurrentPage}}
+                <li>
+                    <span style="padding: 8px 12px; border: 1px solid #007bff; background: #007bff; color: white; border-radius: 4px;">
+                        {{$i}}
+                    </span>
+                </li>
+                {{else}}
+                <li>
+                    <a href="?page={{$i}}{{if $.SearchQuery}}&search={{$.SearchQuery}}{{end}}{{if $.TransactionType}}&transaction_type={{$.TransactionType}}{{end}}{{if $.State}}&state={{$.State}}{{end}}{{if $.StartDate}}&start_date={{$.StartDate}}{{end}}{{if $.EndDate}}&end_date={{$.EndDate}}{{end}}" 
+                       style="padding: 8px 12px; border: 1px solid #ddd; text-decoration: none; color: #007bff; border-radius: 4px;">
+                        {{$i}}
+                    </a>
+                </li>
+                {{end}}
+            {{end}}
+            
+            <!-- Next Page -->
+            {{if lt .CurrentPage .TotalPages}}
+            <li>
+                <a href="?page={{add .CurrentPage 1}}{{if .SearchQuery}}&search={{.SearchQuery}}{{end}}{{if .TransactionType}}&transaction_type={{.TransactionType}}{{end}}{{if .State}}&state={{.State}}{{end}}{{if .StartDate}}&start_date={{.StartDate}}{{end}}{{if .EndDate}}&end_date={{.EndDate}}{{end}}" 
+                   style="padding: 8px 12px; border: 1px solid #ddd; text-decoration: none; color: #007bff; border-radius: 4px;">
+                    Sau →
+                </a>
+            </li>
+            {{end}}
+        </ul>
+    </nav>
+</div>
+{{end}}
+{{end}}

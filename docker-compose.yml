@@ -1,0 +1,42 @@
+version: "3.9"
+
+services:
+  app:
+    build: .
+    container_name: bank-app
+    ports:
+      - "8080:8080"
+    environment:
+      - DB_HOST=db
+      - DB_PORT=5432
+      - DB_USER=postgres
+      - DB_PASSWORD=123456
+      - DB_NAME=bankdb
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - ./templates:/root/templates
+      - ./static:/root/static
+    restart: always
+
+  db:
+    image: postgres:16
+    container_name: bank-db
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: 123456
+      POSTGRES_DB: bankdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+      - ./sql/init_fixed.sql:/docker-entrypoint-initdb.d/1_init.sql:ro
+      - ./sql/data.sql:/docker-entrypoint-initdb.d/2_data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 5
+      timeout: 3s
+

@@ -1,0 +1,21 @@
+<!-- templates/partials/search_bar.html -->
+{{define "partials/search_bar"}}
+<form method="GET" class="mb-4 bg-light p-3 rounded border">
+    <h5>Tìm kiếm khách hàng</h5>
+    <div class="row g-2">
+        <div class="col-md-6">
+            <input type="text" name="q" value="{{.Query}}" placeholder="Tên hoặc số điện thoại..." class="form-control">
+        </div>
+        <div class="col-md-4">
+            <select name="type" class="form-select">
+                <option value="">Tất cả loại</option>
+                <option value="individual" {{if eq .CustomerType "individual"}}selected{{end}}>Cá nhân</option>
+                <option value="business" {{if eq .CustomerType "business"}}selected{{end}}>Doanh nghiệp</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Tìm</button>
+        </div>
+    </div>
+</form>
+{{end}}

@@ -1,0 +1,161 @@
+{{define "sidebar"}}
+<nav class="sidebar">
+    <div class="sidebar-header">
+        <div class="sidebar-logo">
+            <div class="logo-icon">🏦</div>
+            <div class="logo-text">
+                <h3>DDBank</h3>
+                <p>Hệ thống quản lý</p>
+            </div>
+        </div>
+    </div>
+    
+    <ul class="nav-menu">
+        <li class="nav-item">
+            <a href="/" class="nav-link {{if eq .Title "Trang chủ"}}active{{end}}">
+                <span class="nav-icon">📊</span>
+                <span class="nav-text">Trang chủ</span>
+            </a>
+        </li>
+        
+        
+        <li class="nav-item">
+            <a href="/branches" class="nav-link {{if eq .Title "Danh sách Chi nhánh"}}active{{end}}">
+                <span class="nav-icon">🏢</span>
+                <span class="nav-text">Quản lý Chi nhánh</span>
+            </a>
+        </li>
+        
+        <!-- Quản lý Nhân viên - Accordion Menu -->
+        <li class="nav-item accordion-item">
+            <a href="#" class="nav-link accordion-toggle {{if or (eq .Title "Danh sách Nhân viên") (eq .Title "Tính lương Nhân viên")}}active{{end}}" onclick="toggleAccordion('employee-menu')">
+                <span class="nav-icon">👥</span>
+                <span class="nav-text">Quản lý Nhân viên</span>
+                <span class="accordion-arrow">▼</span>
+            </a>
+            <ul class="accordion-menu" id="employee-menu" style="display: none;">
+                <li class="nav-sub-item">
+                    <a href="/employees" class="nav-sub-link {{if eq .Title "Danh sách Nhân viên"}}active{{end}}">
+                        <span class="nav-sub-icon">📋</span>
+                        <span class="nav-sub-text">Danh sách Nhân viên</span>
+                    </a>
+                </li>
+                <li class="nav-sub-item">
+                    <a href="/employees/salary" class="nav-sub-link {{if eq .Title "Tính lương Nhân viên"}}active{{end}}">
+                        <span class="nav-sub-icon">💰</span>
+                        <span class="nav-sub-text">Tính Lương Nhân viên</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+        
+        <li class="nav-item">
+            <a href="/customers" class="nav-link {{if eq .Title "Danh sách Khách hàng"}}active{{end}}">
+                <span class="nav-icon">👥</span>
+                <span class="nav-text">Quản lý Khách hàng</span>
+            </a>
+        </li>
+        
+        <li class="nav-item">
+            <a href="/accounts" class="nav-link {{if eq .Title "Danh sách Tài khoản Ngân hàng"}}active{{end}}">
+                <span class="nav-icon">💳</span>
+                <span class="nav-text">Quản lý Tài khoản</span>
+            </a>
+        </li>
+        
+        <!-- Quản lý Giao dịch - Accordion Menu -->
+        <li class="nav-item accordion-item">
+            <a href="#" class="nav-link accordion-toggle {{if or (eq .Title "Tạo Giao dịch mới") (eq .Title "Danh sách Giao dịch")}}active{{end}}" onclick="toggleAccordion('transaction-menu')">
+                <span class="nav-icon">↕️</span>
+                <span class="nav-text">Quản lý Giao dịch</span>
+                <span class="accordion-arrow">▼</span>
+            </a>
+            <ul class="accordion-menu" id="transaction-menu" style="display: none;">
+                <li class="nav-sub-item">
+                    <a href="/transactions/new" class="nav-sub-link {{if eq .Title "Tạo Giao dịch mới"}}active{{end}}">
+                        <span class="nav-sub-icon">➕</span>
+                        <span class="nav-sub-text">Thực hiện Giao dịch</span>
+                    </a>
+                </li>
+                <li class="nav-sub-item">
+                    <a href="/transactions" class="nav-sub-link {{if eq .Title "Danh sách Giao dịch"}}active{{end}}">
+                        <span class="nav-sub-icon">📜</span>
+                        <span class="nav-sub-text">Lịch sử Giao dịch</span>
+                    </a>
+                </li>
+            </ul>
+        </li>
+        <!-- Quản lý Dịch vụ ngân hàng  -->
+        <li class="nav-item">
+            <a href="/bank-services" class="nav-link {{if eq .Title "Danh sách Dịch vụ ngân hàng"}}active{{end}}">
+                <span class="nav-icon">📋</span>
+                <span class="nav-text">Quản lý Dịch vụ</span>
+            </a>
+        </li>
+        
+        <!-- Báo cáo & Thống kê -->
+        <li class="nav-item">
+            <a href="/reports" class="nav-link {{if eq .Title "Báo cáo & Thống kê"}}active{{end}}">
+                <span class="nav-icon">📈</span>
+                <span class="nav-text">Báo cáo & Thống kê</span>
+            </a>
+        </li>
+    </ul>
+    <div class="sidebar-footer">
+        <div class="version-info">
+            <span class="version-text"> Product Version: v0.0.1</span>
+            <br> <span class="version-text"> Design by: Nhom 06</span>
+        </div>
+    </div>
+</nav>
+
+<script>
+function toggleAccordion(menuId) {
+    const menu = document.getElementById(menuId);
+    const arrow = menu.previousElementSibling.querySelector('.accordion-arrow');
+    
+    if (menu.style.display === 'none' || menu.style.display === '') {
+        menu.style.display = 'block';
+        arrow.style.transform = 'rotate(180deg)';
+    } else {
+        menu.style.display = 'none';
+        arrow.style.transform = 'rotate(0deg)';
+    }
+}
+
+// Auto-expand accordion if current page is in submenu
+document.addEventListener('DOMContentLoaded', function() {
+    const currentPath = window.location.pathname;
+    
+    // Check if current page is in employee submenu
+    if (currentPath.includes('/employees') && !currentPath.includes('/employees/salary')) {
+        const employeeMenu = document.getElementById('employee-menu');
+        const employeeArrow = document.querySelector('#employee-menu').previousElementSibling.querySelector('.accordion-arrow');
+        if (employeeMenu) {
+            employeeMenu.style.display = 'block';
+            employeeArrow.style.transform = 'rotate(180deg)';
+        }
+    }
+    
+    // Check if current page is in employee salary submenu
+    if (currentPath.includes('/employees/salary')) {
+        const employeeMenu = document.getElementById('employee-menu');
+        const employeeArrow = document.querySelector('#employee-menu').previousElementSibling.querySelector('.accordion-arrow');
+        if (employeeMenu) {
+            employeeMenu.style.display = 'block';
+            employeeArrow.style.transform = 'rotate(180deg)';
+        }
+    }
+    
+    // Check if current page is in transaction submenu
+    if (currentPath.includes('/transactions')) {
+        const transactionMenu = document.getElementById('transaction-menu');
+        const transactionArrow = document.querySelector('#transaction-menu').previousElementSibling.querySelector('.accordion-arrow');
+        if (transactionMenu) {
+            transactionMenu.style.display = 'block';
+            transactionArrow.style.transform = 'rotate(180deg)';
+        }
+    }
+});
+</script>
+{{end}}

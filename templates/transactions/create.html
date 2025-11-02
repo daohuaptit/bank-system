@@ -1,0 +1,288 @@
+{{define "content"}}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h2><i class="fas fa-plus-circle text-primary"></i> Thực hiện Giao dịch</h2>
+                <a href="/transactions" class="btn btn-outline-secondary">
+                    <i class="fas fa-arrow-left"></i> Quay lại danh sách
+                </a>
+            </div>
+
+            <!-- Form tạo giao dịch -->
+            <!-- Error Message -->\            {{if .Error}}\            <div class="alert alert-danger alert-dismissible fade show" role="alert">\                <i class="fas fa-exclamation-triangle"></i>\                <strong>Lỗi:</strong> {{.Error}}\                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>\            </div>\            {{end}}
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h5 class="mb-0"><i class="fas fa-credit-card"></i> Thông tin Giao dịch</h5>
+                </div>
+                <div class="card-body">
+                    <form id="transactionForm" method="POST" action="/transactions/create">
+                        <div class="row">
+                            <!-- Loại giao dịch -->
+                            <div class="col-md-6 mb-3">
+                                <label for="transaction_type" class="form-label">
+                                    <i class="fas fa-list"></i> Loại giao dịch <span class="text-danger">*</span>
+                                </label>
+                                <select name="transaction_type" id="transaction_type" class="form-select" required onchange="toggleTransactionFields()">
+                                    <option value="">-- Chọn loại giao dịch --</option>
+                                    <option value="deposit">💰 Nạp tiền (Deposit)</option>
+                                    <option value="withdraw">💸 Rút tiền (Withdraw)</option>
+                                    <option value="transfer">🔄 Chuyển khoản (Transfer)</option>
+                                    <option value="fee-charge">💳 Phí dịch vụ (Fee Charge)</option>
+                                    <option value="payment">💳 Thanh toán (Payment)</option>
+                                    <option value="loan">🏦 Vay vốn (Loan)</option>
+                                    <option value="repayment">💵 Trả nợ (Repayment)</option>
+                                </select>
+                            </div>
+
+                            <!-- Số tiền -->
+                            <div class="col-md-6 mb-3">
+                                <label for="amount" class="form-label">
+                                    <i class="fas fa-money-bill-wave"></i> Số tiền (VND) <span class="text-danger">*</span>
+                                </label>
+                                <input type="number" name="amount" id="amount" class="form-control" 
+                                       placeholder="Nhập số tiền" min="1000" step="1000" required>
+                                <div class="form-text">Số tiền tối thiểu: 1,000 VND</div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Tài khoản nguồn (chính) -->
+                            <div class="col-md-6 mb-3">
+                                <label for="account_id" class="form-label">
+                                    <i class="fas fa-university"></i> Tài khoản <span class="text-danger">*</span>
+                                </label>
+                                <select name="account_id" id="account_id" class="form-select" required>
+                                    <option value="">-- Chọn tài khoản --</option>
+                                    <!-- Sẽ được load bằng JavaScript -->
+                                </select>
+                            </div>
+
+                            <!-- Tài khoản đích (chỉ cho transfer) -->
+                            <div class="col-md-6 mb-3" id="to_account_field" style="display: none;">
+                                <label for="to_account_id" class="form-label">
+                                    <i class="fas fa-arrow-right"></i> Tài khoản đích <span class="text-danger">*</span>
+                                </label>
+                                <select name="to_account_id" id="to_account_id" class="form-select">
+                                    <option value="">-- Chọn tài khoản đích --</option>
+                                    <!-- Sẽ được load bằng JavaScript -->
+                                </select>
+                            </div>
+
+                            <!-- Nhân viên thực hiện -->
+                            <div class="col-md-6 mb-3">
+                                <label for="employee_id" class="form-label">
+                                    <i class="fas fa-user-tie"></i> Nhân viên thực hiện <span class="text-danger">*</span>
+                                </label>
+                                <select name="employee_id" id="employee_id" class="form-select" required>
+                                    <option value="">-- Chọn nhân viên --</option>
+                                    <!-- Sẽ được load bằng JavaScript -->
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <!-- Mô tả -->
+                            <div class="col-12 mb-3">
+                                <label for="description" class="form-label">
+                                    <i class="fas fa-comment"></i> Mô tả giao dịch
+                                </label>
+                                <textarea name="description" id="description" class="form-control" rows="3" 
+                                          placeholder="Nhập mô tả chi tiết về giao dịch..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Thông tin bổ sung theo loại giao dịch -->
+                        <div id="additional_info" style="display: none;">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-info-circle"></i> Thông tin bổ sung:</h6>
+                                <div id="info_content"></div>
+                            </div>
+                        </div>
+
+                        <!-- Nút thực hiện -->
+                        <div class="d-flex justify-content-end gap-2">
+                            <button type="button" class="btn btn-outline-secondary" onclick="resetForm()">
+                                <i class="fas fa-undo"></i> Làm mới
+                            </button>
+                            <button type="submit" class="btn btn-primary" id="submitBtn">
+                                <i class="fas fa-check"></i> Thực hiện giao dịch
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Hướng dẫn sử dụng -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h6 class="mb-0"><i class="fas fa-question-circle"></i> Hướng dẫn sử dụng</h6>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>💰 Nạp tiền (Deposit)</h6>
+                            <p class="text-muted small">Thêm tiền vào tài khoản từ nguồn bên ngoài</p>
+                            
+                            <h6>💸 Rút tiền (Withdraw)</h6>
+                            <p class="text-muted small">Rút tiền từ tài khoản ra ngoài</p>
+                            
+                            <h6>🔄 Chuyển khoản (Transfer)</h6>
+                            <p class="text-muted small">Chuyển tiền giữa hai tài khoản</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>💳 Phí dịch vụ (Fee Charge)</h6>
+                            <p class="text-muted small">Thu phí dịch vụ từ tài khoản</p>
+                            
+                            <h6>💳 Thanh toán (Payment)</h6>
+                            <p class="text-muted small">Thanh toán hóa đơn, dịch vụ</p>
+                            
+                            <h6>🏦 Vay vốn (Loan)</h6>
+                            <p class="text-muted small">Cấp khoản vay cho khách hàng</p>
+                            
+                            <h6>💵 Trả nợ (Repayment)</h6>
+                            <p class="text-muted small">Khách hàng trả nợ vay</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Load dữ liệu khi trang load
+document.addEventListener('DOMContentLoaded', function() {
+    loadAccounts();
+    loadEmployees();
+});
+
+// Load danh sách tài khoản
+async function loadAccounts() {
+    try {
+        const response = await fetch('/api/accounts');
+        const accounts = await response.json();
+        
+        const accountSelect = document.getElementById('account_id');
+        const toAccountSelect = document.getElementById('to_account_id');
+        
+        accounts.forEach(account => {
+            const option1 = new Option(`${account.AccountID} - ${account.CustomerName} (${account.Balance.toLocaleString()} VND)`, account.AccountID);
+            const option2 = new Option(`${account.AccountID} - ${account.CustomerName} (${account.Balance.toLocaleString()} VND)`, account.AccountID);
+            
+            accountSelect.add(option1);
+            toAccountSelect.add(option2);
+        });
+    } catch (error) {
+        console.error('Lỗi load tài khoản:', error);
+    }
+}
+
+// Load danh sách nhân viên
+async function loadEmployees() {
+    try {
+        const response = await fetch('/api/employees');
+        const employees = await response.json();
+        
+        const employeeSelect = document.getElementById('employee_id');
+        
+        employees.forEach(employee => {
+            const option = new Option(`${employee.EmployeeID} - ${employee.Name} (${employee.Role})`, employee.EmployeeID);
+            employeeSelect.add(option);
+        });
+    } catch (error) {
+        console.error('Lỗi load nhân viên:', error);
+    }
+}
+
+// Toggle các trường theo loại giao dịch
+function toggleTransactionFields() {
+    const transactionType = document.getElementById('transaction_type').value;
+    const toAccountField = document.getElementById('to_account_field');
+    const additionalInfo = document.getElementById('additional_info');
+    const infoContent = document.getElementById('info_content');
+    
+    // Reset
+    toAccountField.style.display = 'none';
+    document.getElementById('to_account_id').required = false;
+    additionalInfo.style.display = 'none';
+    
+    switch(transactionType) {
+        case 'transfer':
+            toAccountField.style.display = 'block';
+            document.getElementById('to_account_id').required = true;
+            infoContent.innerHTML = '<p>Chuyển khoản yêu cầu chọn tài khoản đích. Số tiền sẽ được trừ từ tài khoản nguồn và cộng vào tài khoản đích.</p>';
+            additionalInfo.style.display = 'block';
+            break;
+            
+        case 'deposit':
+            infoContent.innerHTML = '<p>Nạp tiền sẽ cộng số tiền vào tài khoản. Đảm bảo khách hàng đã nộp tiền mặt hoặc chuyển khoản từ ngân hàng khác.</p>';
+            additionalInfo.style.display = 'block';
+            break;
+            
+        case 'withdraw':
+            infoContent.innerHTML = '<p>Rút tiền sẽ trừ số tiền từ tài khoản. Đảm bảo tài khoản có đủ số dư và khách hàng đã xuất trình giấy tờ tùy thân.</p>';
+            additionalInfo.style.display = 'block';
+            break;
+            
+        case 'loan':
+            infoContent.innerHTML = '<p>Cấp khoản vay sẽ cộng số tiền vào tài khoản. Đảm bảo đã thẩm định hồ sơ vay và ký hợp đồng.</p>';
+            additionalInfo.style.display = 'block';
+            break;
+            
+        case 'repayment':
+            infoContent.innerHTML = '<p>Trả nợ sẽ trừ số tiền từ tài khoản để thanh toán khoản vay. Đảm bảo đã xác nhận với bộ phận tín dụng.</p>';
+            additionalInfo.style.display = 'block';
+            break;
+            
+        case 'fee-charge':
+            infoContent.innerHTML = '<p>Thu phí dịch vụ sẽ trừ số tiền từ tài khoản. Đảm bảo đã thông báo trước cho khách hàng.</p>';
+            additionalInfo.style.display = 'block';
+            break;
+            
+        case 'payment':
+            infoContent.innerHTML = '<p>Thanh toán sẽ trừ số tiền từ tài khoản. Đảm bảo đã xác nhận thông tin thanh toán.</p>';
+            additionalInfo.style.display = 'block';
+            break;
+    }
+}
+
+// Reset form
+function resetForm() {
+    document.getElementById('transactionForm').reset();
+    toggleTransactionFields();
+}
+
+// Validate form trước khi submit
+document.getElementById('transactionForm').addEventListener('submit', function(e) {
+    const transactionType = document.getElementById('transaction_type').value;
+    const amount = parseFloat(document.getElementById('amount').value);
+    const accountId = document.getElementById('account_id').value;
+    const toAccountId = document.getElementById('to_account_id').value;
+    
+    if (!transactionType || !amount || !accountId) {
+        e.preventDefault();
+        alert('Vui lòng điền đầy đủ thông tin bắt buộc!');
+        return;
+    }
+    
+    if (transactionType === 'transfer' && accountId === toAccountId) {
+        e.preventDefault();
+        alert('Tài khoản nguồn và tài khoản đích không được giống nhau!');
+        return;
+    }
+    
+    if (amount < 1000) {
+        e.preventDefault();
+        alert('Số tiền tối thiểu là 1,000 VND!');
+        return;
+    }
+    
+    // Confirm trước khi thực hiện
+    const confirmMsg = `Xác nhận thực hiện giao dịch ${transactionType} với số tiền ${amount.toLocaleString()} VND?`;
+    if (!confirm(confirmMsg)) {
+        e.preventDefault();
+    }
+});
+</script>
+{{end}}

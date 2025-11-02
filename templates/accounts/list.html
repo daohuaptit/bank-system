@@ -1,0 +1,169 @@
+{{define "content"}}
+<h2>Danh sách Tài khoản Ngân hàng</h2>
+
+<!-- Search Bar -->
+<div class="search-container" style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 20px;">
+    <form method="GET" action="/accounts" style="display: flex; gap: 10px; flex-wrap: wrap; align-items: end;">
+        <div style="flex: 1; min-width: 200px;">
+            <label for="search" style="display: block; margin-bottom: 5px; font-weight: 500;">Tìm kiếm:</label>
+            <input type="text" id="search" name="search" placeholder="Mã tài khoản, tên khách hàng..." 
+                   value="{{.SearchQuery}}" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+        </div>
+        
+        <div style="min-width: 150px;">
+            <label for="account_type" style="display: block; margin-bottom: 5px; font-weight: 500;">Loại tài khoản:</label>
+            <select id="account_type" name="account_type" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">Tất cả loại</option>
+                <option value="debit" {{if eq .AccountType "debit"}}selected{{end}}>Gửi tiền</option>
+                <option value="saving" {{if eq .AccountType "saving"}}selected{{end}}>Tiết kiệm</option>
+                <option value="credit" {{if eq .AccountType "credit"}}selected{{end}}>Tín dụng</option>
+                <option value="loan" {{if eq .AccountType "loan"}}selected{{end}}>Vay</option>
+            </select>
+        </div>
+        
+        <div style="min-width: 150px;">
+            <label for="branch_id" style="display: block; margin-bottom: 5px; font-weight: 500;">Chi nhánh:</label>
+            <select id="branch_id" name="branch_id" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">Tất cả chi nhánh</option>
+                <option value="CN01" {{if eq .BranchID "CN01"}}selected{{end}}>CN01</option>
+                <option value="CN02" {{if eq .BranchID "CN02"}}selected{{end}}>CN02</option>
+                <option value="CN03" {{if eq .BranchID "CN03"}}selected{{end}}>CN03</option>
+            </select>
+        </div>
+        
+        <div style="min-width: 150px;">
+            <label for="balance_range" style="display: block; margin-bottom: 5px; font-weight: 500;">Khoảng số dư:</label>
+            <select id="balance_range" name="balance_range" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 4px;">
+                <option value="">Tất cả</option>
+                <option value="positive" {{if eq .BalanceRange "positive"}}selected{{end}}>Dương</option>
+                <option value="negative" {{if eq .BalanceRange "negative"}}selected{{end}}>Âm</option>
+                <option value="zero" {{if eq .BalanceRange "zero"}}selected{{end}}>Bằng 0</option>
+            </select>
+        </div>
+        
+        <div style="display: flex; gap: 5px; align-items: end;">
+            <button type="submit" class="btn btn-primary" style="background: #007bff; color: white; padding: 8px 16px; border: none; border-radius: 4px; cursor: pointer;">
+                🔍 Tìm kiếm
+            </button>
+            <a href="/accounts" class="btn btn-secondary" style="background: #6c757d; color: white; padding: 8px 16px; text-decoration: none; border-radius: 4px;">
+                🗑️ Xóa bộ lọc
+            </a>
+        </div>
+    </form>
+    
+    {{if or .SearchQuery .AccountType .BranchID .BalanceRange}}
+    <div style="margin-top: 10px; padding: 10px; background: #e3f2fd; border-radius: 4px; border-left: 4px solid #2196f3;">
+        <strong>Kết quả tìm kiếm:</strong>
+        {{if .SearchQuery}}"{{.SearchQuery}}"{{end}}
+        {{if .AccountType}} | Loại: {{.AccountType}}{{end}}
+        {{if .BranchID}} | Chi nhánh: {{.BranchID}}{{end}}
+        {{if .BalanceRange}} | Số dư: {{.BalanceRange}}{{end}}
+        <span style="color: #666;">({{.TotalResults}} kết quả)</span>
+    </div>
+    {{end}}
+</div>
+
+<!-- Action Buttons -->
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+    <div>
+        <strong>Tổng số tài khoản: {{.TotalResults}}</strong>
+    </div>
+    <div>
+        <a href="/accounts/new" class="btn btn-success" style="background: #28a745; color: white; padding: 10px 20px; text-decoration: none; border-radius: 4px; font-weight: 500;">
+            ➕ Thêm tài khoản mới
+        </a>
+    </div>
+</div>
+
+<table border="0" cellpadding="8" cellspacing="0" width="100%" style="background:#fff; border-radius:8px;">
+    <tr style="background:#f0f4f8;">
+        <th>Mã tài khoản</th>
+        <th>Chủ tài khoản</th>
+        <th>Loại</th>
+        <th>Số dư</th>
+        <th>Hạn mức</th>
+        <th>Ngày mở</th>
+        <th>Hành động</th>
+    </tr>
+    {{range .Accounts}}
+    <tr>
+        <td>{{.AccountID}}</td>
+        <td>{{.CustomerName}}</td>
+        <td>
+            {{if eq .AccountTypeCode "credit"}}<span style="background:#fbeaea; color:#d32f2f; border-radius:4px; padding:2px 8px;">Tín dụng</span>{{end}}
+            {{if eq .AccountTypeCode "debit"}}<span style="background:#eafaf1; color:#388e3c; border-radius:4px; padding:2px 8px;">Gửi tiền</span>{{end}}
+            {{if eq .AccountTypeCode "saving"}}<span style="background:#eaf6fb; color:#1976d2; border-radius:4px; padding:2px 8px;">Tiết kiệm</span>{{end}}
+            {{if eq .AccountTypeCode "loan"}}<span style="background:#fff3e0; color:#f57c00; border-radius:4px; padding:2px 8px;">Vay</span>{{end}}
+        </td>
+        <td>
+            {{if .Balance.Valid}}
+                {{if lt .Balance.Float64 0.0}}
+                    <span style="color:#d32f2f; font-weight:bold;">{{printf "%0.0f" .Balance.Float64}} VND</span>
+                {{else}}
+                    <span style="color:#388e3c; font-weight:bold;">{{printf "%0.0f" .Balance.Float64}} VND</span>
+                {{end}}
+            {{else}}
+                <span style="color:#666;">0 VND</span>
+            {{end}}
+        </td>
+        <td>
+            {{if .CreditLimit.Valid}}
+                <span style="color:#1976d2;">{{printf "%0.0f" .CreditLimit.Float64}} VND</span>
+            {{else}}
+                <span style="color:#666;">-</span>
+            {{end}}
+        </td>
+        <td>{{.OpenDate.Format "2/1/2006"}}</td>
+        <td>
+            <a href="/accounts/{{.AccountID}}/edit" class="btn btn-warning btn-sm" style="background: #ffc107; color: #212529; padding: 4px 8px; text-decoration: none; border-radius: 3px; margin-right: 5px;">
+                ✏️ Sửa
+            </a>
+            <form method="POST" action="/accounts/{{.AccountID}}/delete" style="display: inline;" onsubmit="return confirm('Bạn có chắc chắn muốn xóa tài khoản {{.AccountID}}?')">
+                <button type="submit" class="btn btn-danger btn-sm" style="background: #dc3545; color: white; padding: 4px 8px; border: none; border-radius: 3px; cursor: pointer;">
+                    🗑️ Xóa
+                </button>
+            </form>
+        </td>
+    </tr>
+    {{end}}
+</table>
+
+<!-- Pagination -->
+{{if gt .TotalPages 1}}
+<div style="display: flex; justify-content: center; align-items: center; gap: 10px; margin-top: 20px;">
+    {{if gt .CurrentPage 1}}
+        <a href="?page={{sub .CurrentPage 1}}{{if .SearchQuery}}&search={{.SearchQuery}}{{end}}{{if .AccountType}}&account_type={{.AccountType}}{{end}}{{if .BranchID}}&branch_id={{.BranchID}}{{end}}{{if .BalanceRange}}&balance_range={{.BalanceRange}}{{end}}" 
+           class="btn btn-secondary" style="background: #6c757d; color: white; padding: 8px 12px; text-decoration: none; border-radius: 4px;">
+            ← Trước
+        </a>
+    {{end}}
+    
+    {{range .PageNumbers}}
+        {{if eq . $.CurrentPage}}
+            <span style="background: #007bff; color: white; padding: 8px 12px; border-radius: 4px; font-weight: bold;">{{.}}</span>
+        {{else}}
+            <a href="?page={{.}}{{if $.SearchQuery}}&search={{$.SearchQuery}}{{end}}{{if $.AccountType}}&account_type={{$.AccountType}}{{end}}{{if $.BranchID}}&branch_id={{$.BranchID}}{{end}}{{if $.BalanceRange}}&balance_range={{$.BalanceRange}}{{end}}" 
+               style="background: #f8f9fa; color: #007bff; padding: 8px 12px; text-decoration: none; border-radius: 4px; border: 1px solid #dee2e6;">{{.}}</a>
+        {{end}}
+    {{end}}
+    
+    {{if lt .CurrentPage .TotalPages}}
+        <a href="?page={{add .CurrentPage 1}}{{if .SearchQuery}}&search={{.SearchQuery}}{{end}}{{if .AccountType}}&account_type={{.AccountType}}{{end}}{{if .BranchID}}&branch_id={{.BranchID}}{{end}}{{if .BalanceRange}}&balance_range={{.BalanceRange}}{{end}}" 
+           class="btn btn-secondary" style="background: #6c757d; color: white; padding: 8px 12px; text-decoration: none; border-radius: 4px;">
+            Sau →
+        </a>
+    {{end}}
+</div>
+
+<div style="text-align: center; margin-top: 10px; color: #666;">
+    Hiển thị {{.StartIdx}}-{{.EndIdx}} trong tổng số {{.TotalResults}} tài khoản
+</div>
+{{end}}
+
+{{if eq (len .Accounts) 0}}
+<div style="text-align: center; padding: 40px; color: #666;">
+    <p>Không tìm thấy tài khoản nào.</p>
+    <a href="/accounts/new" class="btn btn-primary">Thêm tài khoản đầu tiên</a>
+</div>
+{{end}}
+{{end}}

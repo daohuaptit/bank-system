@@ -1,0 +1,136 @@
+{{define "content"}}
+<style>
+    .card {
+        border-radius: 12px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        transition: transform 0.2s;
+        margin-bottom: 2rem;
+    }
+    .card:hover {
+        transform: translateY(-2px);
+    }
+    .card-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-bottom: none;
+        font-weight: 600;
+        padding: 1rem 1.5rem;
+    }
+    .card-body {
+        padding: 1.5rem;
+    }
+    .table-responsive {
+        border-radius: 8px;
+        overflow: hidden;
+    }
+    .table th {
+        background-color: #f8f9fa;
+        border-top: none;
+        font-weight: 600;
+        color: #495057;
+    }
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.4em 0.8em;
+    }
+    .badge-info {
+        background-color: #17a2b8;
+    }
+    .badge-warning {
+        background-color: #ffc107;
+        color: #212529;
+    }
+    .badge-success {
+        background-color: #28a745;
+    }
+    .no-data {
+        text-align: center;
+        padding: 2rem;
+        color: #6c757d;
+        font-style: italic;
+    }
+    .back-btn {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: none;
+        color: white;
+        padding: 0.5rem 1.5rem;
+        border-radius: 6px;
+        font-weight: 500;
+        text-decoration: none;
+        display: inline-block;
+        margin-bottom: 1rem;
+    }
+    .back-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        color: white;
+        text-decoration: none;
+    }
+    .ranking-badge {
+        font-size: 0.9rem;
+        padding: 0.3em 0.6em;
+        border-radius: 50%;
+        min-width: 2rem;
+        text-align: center;
+        display: inline-block;
+    }
+</style>
+
+<a href="/reports" class="back-btn">
+    <i class="fas fa-arrow-left"></i> Quay lại Báo cáo
+</a>
+
+<div class="card">
+    <div class="card-header">
+        <h5 class="mb-0"><i class="fas fa-trophy"></i> Top 10 Khách hàng có Tiền gửi Nhiều nhất</h5>
+    </div>
+    <div class="card-body">
+        <p class="text-muted mb-3">Danh sách khách hàng có tổng số tiền gửi trên các tài khoản cao nhất</p>
+        
+        {{if .TopCustomers}}
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Mã Khách hàng</th>
+                        <th>Tên Khách hàng</th>
+                        <th>Loại</th>
+                        <th>Chi nhánh</th>
+                        <th>Tổng Tiền gửi</th>
+                        <th>Số Tài khoản</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {{range $index, $customer := .TopCustomers}}
+                    <tr>
+                        <td>
+                            <span class="badge badge-info ranking-badge">{{$index | add 1}}</span>
+                        </td>
+                        <td><code>{{$customer.CustomerID}}</code></td>
+                        <td class="fw-bold">{{$customer.CustomerName}}</td>
+                        <td>
+                            {{if eq $customer.CustomerType "individual"}}
+                            <span class="badge badge-info">Cá nhân</span>
+                            {{else}}
+                            <span class="badge badge-warning">Doanh nghiệp</span>
+                            {{end}}
+                        </td>
+                        <td>{{$customer.BranchName}}</td>
+                        <td class="text-success fw-bold">{{printf "%.0f" $customer.TotalDeposits}} VNĐ</td>
+                        <td><span class="badge badge-success">{{$customer.AccountCount}} tài khoản</span></td>
+                    </tr>
+                    {{end}}
+                </tbody>
+            </table>
+        </div>
+        {{else}}
+        <div class="no-data">
+            <i class="fas fa-users fa-2x mb-2"></i>
+            <p>Không có dữ liệu khách hàng</p>
+        </div>
+        {{end}}
+    </div>
+</div>
+
+{{end}}

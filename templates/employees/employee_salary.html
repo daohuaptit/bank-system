@@ -1,0 +1,129 @@
+{{define "content"}}
+<h2>Chi tiết lương nhân viên: {{.Employee.Name}}</h2>
+
+<!-- Employee Info -->
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 25px; border-radius: 8px; margin-bottom: 30px;">
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px;">
+        <div>
+            <h4 style="margin: 0 0 10px 0; opacity: 0.9;">Mã nhân viên</h4>
+            <p style="margin: 0; font-size: 1.2em; font-weight: 600;">{{.Employee.EmployeeID}}</p>
+        </div>
+        <div>
+            <h4 style="margin: 0 0 10px 0; opacity: 0.9;">Tên nhân viên</h4>
+            <p style="margin: 0; font-size: 1.2em; font-weight: 600;">{{.Employee.Name}}</p>
+        </div>
+        <div>
+            <h4 style="margin: 0 0 10px 0; opacity: 0.9;">Chi nhánh</h4>
+            <p style="margin: 0; font-size: 1.2em; font-weight: 600;">{{.Employee.BranchName}}</p>
+        </div>
+        <div>
+            <h4 style="margin: 0 0 10px 0; opacity: 0.9;">Lương cơ bản</h4>
+            <p style="margin: 0; font-size: 1.2em; font-weight: 600;">{{printf "%.0f" .Employee.Salary}} VND</p>
+        </div>
+    </div>
+</div>
+
+<!-- Salary Summary -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px;">
+    <div style="background: linear-gradient(135deg, #28a745 0%, #20c997 100%); color: white; padding: 20px; border-radius: 8px; text-align: center;">
+        <h3 style="margin: 0; font-size: 2em;">{{.CurrentMonth}}/{{.CurrentYear}}</h3>
+        <p style="margin: 5px 0 0 0; opacity: 0.9;">Tháng/Năm</p>
+    </div>
+    <div style="background: linear-gradient(135deg, #ffc107 0%, #fd7e14 100%); color: white; padding: 20px; border-radius: 8px; text-align: center;">
+        <h3 style="margin: 0; font-size: 2em;">{{if .Commission}}{{printf "%.0f" .Commission.CommissionAmount}}{{else}}0{{end}}</h3>
+        <p style="margin: 5px 0 0 0; opacity: 0.9;">Hoa hồng (VND)</p>
+    </div>
+    <div style="background: linear-gradient(135deg, #dc3545 0%, #e83e8c 100%); color: white; padding: 20px; border-radius: 8px; text-align: center;">
+        <h3 style="margin: 0; font-size: 2em;">{{printf "%.0f" .TotalSalary}}</h3>
+        <p style="margin: 5px 0 0 0; opacity: 0.9;">Tổng lương (VND)</p>
+    </div>
+</div>
+
+<!-- Transaction Details -->
+<div style="background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
+    <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px;">
+        <h3 style="margin: 0;">📊 Chi tiết giao dịch tạo tài khoản - Tháng {{.CurrentMonth}}/{{.CurrentYear}}</h3>
+    </div>
+    
+    {{if gt (len .TransactionDetails) 0}}
+    <table style="width: 100%; border-collapse: collapse;">
+        <thead style="background: #f8f9fa;">
+            <tr>
+                <th style="padding: 15px; text-align: left; font-weight: 600; color: #495057;">Mã tài khoản</th>
+                <th style="padding: 15px; text-align: left; font-weight: 600; color: #495057;">Loại tài khoản</th>
+                <th style="padding: 15px; text-align: center; font-weight: 600; color: #495057;">Ngày mở</th>
+                <th style="padding: 15px; text-align: right; font-weight: 600; color: #495057;">Số tiền ban đầu</th>
+                <th style="padding: 15px; text-align: right; font-weight: 600; color: #495057;">Hoa hồng</th>
+                <th style="padding: 15px; text-align: left; font-weight: 600; color: #495057;">Loại hoa hồng</th>
+            </tr>
+        </thead>
+        <tbody>
+            {{range .TransactionDetails}}
+            <tr style="border-bottom: 1px solid #eee;">
+                <td style="padding: 15px; font-weight: 600; color: #667eea;">{{.AccountID}}</td>
+                <td style="padding: 15px;">
+                    {{if eq .AccountType "credit"}}
+                        <span style="background: #e3f2fd; color: #1976d2; padding: 4px 8px; border-radius: 12px; font-size: 12px;">
+                            💳 Tín dụng
+                        </span>
+                    {{else if eq .AccountType "debit"}}
+                        <span style="background: #e8f5e8; color: #2e7d32; padding: 4px 8px; border-radius: 12px; font-size: 12px;">
+                            💰 Ghi nợ
+                        </span>
+                    {{else if eq .AccountType "saving"}}
+                        <span style="background: #fff3e0; color: #f57c00; padding: 4px 8px; border-radius: 12px; font-size: 12px;">
+                            🏦 Tiết kiệm
+                        </span>
+                    {{else if eq .AccountType "loan"}}
+                        <span style="background: #fce4ec; color: #c2185b; padding: 4px 8px; border-radius: 12px; font-size: 12px;">
+                            📈 Vay
+                        </span>
+                    {{else}}
+                        <span style="background: #f5f5f5; color: #666; padding: 4px 8px; border-radius: 12px; font-size: 12px;">
+                            ❓ Khác
+                        </span>
+                    {{end}}
+                </td>
+                <td style="padding: 15px; text-align: center; color: #666;">
+                    {{.OpenDate.Format "2/1/2006"}}
+                </td>
+                <td style="padding: 15px; text-align: right; font-weight: 600; color: #28a745;">
+                    {{printf "%.0f" .InitialAmount}} VND
+                </td>
+                <td style="padding: 15px; text-align: right; font-weight: 700; color: #ffc107; font-size: 1.1em;">
+                    {{printf "%.0f" .CommissionEarned}} VND
+                </td>
+                <td style="padding: 15px; color: #666; font-size: 0.9em;">
+                    {{.CommissionType}}
+                </td>
+            </tr>
+            {{end}}
+        </tbody>
+    </table>
+    {{else}}
+    <div style="text-align: center; padding: 60px; color: #666;">
+        <div style="font-size: 4em; margin-bottom: 20px;">📊</div>
+        <h3>Chưa có giao dịch</h3>
+        <p>Nhân viên này chưa tạo tài khoản nào trong tháng {{.CurrentMonth}}/{{.CurrentYear}}</p>
+    </div>
+    {{end}}
+</div>
+
+<!-- Commission Rules -->
+<div style="background: #e3f2fd; padding: 20px; border-radius: 8px; margin-top: 30px; border-left: 4px solid #2196f3;">
+    <h4 style="margin: 0 0 15px 0; color: #1976d2;">📋 Quy tắc tính hoa hồng:</h4>
+    <ul style="margin: 0; padding-left: 20px; color: #424242;">
+        <li><strong>Tài khoản tín dụng:</strong> +500,000 VND mỗi tài khoản</li>
+        <li><strong>Tài khoản gửi tiền (ghi nợ/tiết kiệm):</strong> +1% số tiền gửi lần đầu</li>
+        <li><strong>Tài khoản vay:</strong> +0.05% số tiền vay</li>
+    </ul>
+</div>
+
+<!-- Back Button -->
+<div style="margin-top: 30px; text-align: center;">
+    <a href="/employees/salary?month={{.CurrentMonth}}&year={{.CurrentYear}}" class="btn btn-secondary" 
+       style="background: #6c757d; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; font-weight: 500;">
+        ← Quay lại danh sách lương
+    </a>
+</div>
+{{end}}
